@@ -17,86 +17,31 @@ import {
   FileText,
   Activity,
   Clock,
+  Globe,
 } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { AppsCircle } from "@/components/apps-circle";
 import { useState, useEffect } from "react";
 import careflowLogo from "@assets/CF_Logo_schattiert_1770731931411.png";
+import { t, getLang, setLang as persistLang, langLabels } from "@/lib/i18n";
 
 const apps = [
-  {
-    id: "carebuild",
-    name: "CareBuild",
-    subtitle: "Digital Twin",
-    description: "Build comprehensive digital twins of hospital environments",
-    icon: Building2,
-    color: "#FF6B35",
-    gradient: "linear-gradient(135deg, #FF6B35, #FF8C61)",
-  },
-  {
-    id: "careset",
-    name: "CareSet",
-    subtitle: "Infrastructure",
-    description: "Plan and deploy sensoric infrastructure throughout facilities",
-    icon: Radio,
-    color: "#00C48C",
-    gradient: "linear-gradient(135deg, #00C48C, #00E6A5)",
-  },
-  {
-    id: "carevie",
-    name: "CareVie",
-    subtitle: "Asset Tracking",
-    description: "Search, locate, and track medical devices and assets",
-    icon: Search,
-    color: "#8B5CF6",
-    gradient: "linear-gradient(135deg, #8B5CF6, #A78BFA)",
-  },
-  {
-    id: "carealert",
-    name: "CareAlert",
-    subtitle: "Geofencing",
-    description: "Implement geofencing for patient safety and security",
-    icon: ShieldAlert,
-    color: "#F59E0B",
-    gradient: "linear-gradient(135deg, #F59E0B, #FBBF24)",
-  },
-  {
-    id: "carelog",
-    name: "CareLog",
-    subtitle: "Logistics",
-    description: "Manage and optimize hospital logistics operations",
-    icon: Package,
-    color: "#3B82F6",
-    gradient: "linear-gradient(135deg, #3B82F6, #60A5FA)",
-  },
-  {
-    id: "carepath",
-    name: "CarePath",
-    subtitle: "Analytics",
-    description: "Analyze workflows and provide consultancy insights",
-    icon: BarChart3,
-    color: "#EC4899",
-    gradient: "linear-gradient(135deg, #EC4899, #F472B6)",
-  },
-  {
-    id: "careorg",
-    name: "CareOrg",
-    subtitle: "Orchestration",
-    description: "Orchestrate and optimize clinical workflows",
-    icon: Settings2,
-    color: "#10B981",
-    gradient: "linear-gradient(135deg, #10B981, #34D399)",
-  },
-  {
-    id: "careapi",
-    name: "CareAPI",
-    subtitle: "FHIR Access",
-    description: "Access data backbone through FHIR-compliant APIs",
-    icon: Plug,
-    color: "#6366F1",
-    gradient: "linear-gradient(135deg, #6366F1, #818CF8)",
-  },
+  { id: "carebuild", name: "CareBuild", icon: Building2, color: "#FF6B35", gradient: "linear-gradient(135deg, #FF6B35, #FF8C61)" },
+  { id: "careset", name: "CareSet", icon: Radio, color: "#00C48C", gradient: "linear-gradient(135deg, #00C48C, #00E6A5)" },
+  { id: "carevie", name: "CareVie", icon: Search, color: "#8B5CF6", gradient: "linear-gradient(135deg, #8B5CF6, #A78BFA)" },
+  { id: "carealert", name: "CareAlert", icon: ShieldAlert, color: "#F59E0B", gradient: "linear-gradient(135deg, #F59E0B, #FBBF24)" },
+  { id: "carelog", name: "CareLog", icon: Package, color: "#3B82F6", gradient: "linear-gradient(135deg, #3B82F6, #60A5FA)" },
+  { id: "carepath", name: "CarePath", icon: BarChart3, color: "#EC4899", gradient: "linear-gradient(135deg, #EC4899, #F472B6)" },
+  { id: "careorg", name: "CareOrg", icon: Settings2, color: "#10B981", gradient: "linear-gradient(135deg, #10B981, #34D399)" },
+  { id: "careapi", name: "CareAPI", icon: Plug, color: "#6366F1", gradient: "linear-gradient(135deg, #6366F1, #818CF8)" },
 ];
 
 function SessionTimer() {
@@ -118,6 +63,12 @@ function SessionTimer() {
 export default function DashboardPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const [lang, setLangState] = useState(getLang);
+
+  function setLang(code: string) {
+    setLangState(code);
+    persistLang(code);
+  }
 
   const userQuery = useQuery<{ id: string; username: string }>({
     queryKey: ["/api/auth/me"],
@@ -182,6 +133,23 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex items-center gap-4">
+            <Select value={lang} onValueChange={setLang}>
+              <SelectTrigger
+                className="w-auto gap-2 text-xs"
+                data-testid="select-language-dashboard"
+              >
+                <Globe className="w-3.5 h-3.5" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.entries(langLabels).map(([code, label]) => (
+                  <SelectItem key={code} value={code} data-testid={`option-lang-dashboard-${code}`}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
             <div className="flex items-center gap-2">
               <div
                 className="w-9 h-9 rounded-full flex items-center justify-center text-white text-sm font-semibold"
@@ -206,7 +174,7 @@ export default function DashboardPage() {
               data-testid="button-logout"
             >
               <LogOut className="w-4 h-4 mr-1" />
-              <span className="hidden sm:inline">Sign Out</span>
+              <span className="hidden sm:inline">{t("signOut", lang)}</span>
             </Button>
           </div>
         </div>
@@ -224,20 +192,20 @@ export default function DashboardPage() {
           </div>
           <div className="relative z-10">
             <h1 className="font-serif text-2xl md:text-3xl font-bold mb-2" data-testid="text-welcome">
-              Welcome back, {user?.username?.split("@")[0]}
+              {t("welcomeBack", lang)}, {user?.username?.split("@")[0]}
             </h1>
             <p className="text-white/90 text-sm md:text-base">
-              Access your complete healthcare intelligence suite. All 8 applications connected through the CareFlow data backbone.
+              {t("dashboardSubtitle", lang)}
             </p>
             <div className="flex items-center gap-4 mt-4 flex-wrap">
               <div className="flex items-center gap-2 text-sm text-white/80">
                 <Clock className="w-4 h-4" />
-                <span>Session: </span>
+                <span>{t("session", lang)}: </span>
                 <SessionTimer />
               </div>
               <div className="flex items-center gap-2 text-sm text-white/80">
                 <Activity className="w-4 h-4" />
-                <span>Session monitored</span>
+                <span>{t("sessionMonitored", lang)}</span>
                 <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
               </div>
             </div>
@@ -269,11 +237,11 @@ export default function DashboardPage() {
                       <h3 className="font-serif text-base font-bold" style={{ color: "#1a2332" }}>
                         {app.name}
                       </h3>
-                      <p className="text-xs text-muted-foreground">{app.subtitle}</p>
+                      <p className="text-xs text-muted-foreground">{t(`app.${app.id}.subtitle`, lang)}</p>
                     </div>
                   </div>
                   <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-                    {app.description}
+                    {t(`app.${app.id}.description`, lang)}
                   </p>
                   <div className="flex gap-2">
                     <Button
@@ -282,7 +250,7 @@ export default function DashboardPage() {
                       data-testid={`button-launch-${app.id}`}
                     >
                       <ExternalLink className="w-3 h-3 mr-1" />
-                      Launch
+                      {t("launch", lang)}
                     </Button>
                     <Button
                       variant="outline"
@@ -303,7 +271,7 @@ export default function DashboardPage() {
         <div className="hidden xl:flex justify-center pt-4">
           <div className="text-center">
             <h2 className="font-serif text-xl font-bold mb-4" style={{ color: "#1a2332" }} data-testid="text-visualization-title">
-              CareFlow Ecosystem
+              {t("careflowEcosystem", lang)}
             </h2>
             <AppsCircle size={420} />
           </div>
@@ -313,12 +281,12 @@ export default function DashboardPage() {
       <div className="fixed bottom-4 right-4 z-50 bg-[#1a2332]/95 backdrop-blur-lg rounded-md p-3 text-white shadow-lg min-w-[220px]" data-testid="activity-monitor">
         <div className="flex items-center gap-2 mb-1">
           <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-          <span className="text-xs font-medium">Session Active</span>
+          <span className="text-xs font-medium">{t("sessionActive", lang)}</span>
         </div>
         <div className="text-[0.7rem] text-white/60 leading-relaxed">
-          <p>User: {user?.username}</p>
-          <p>Duration: <SessionTimer /></p>
-          <p>All activities monitored</p>
+          <p>{t("user", lang)}: {user?.username}</p>
+          <p>{t("duration", lang)}: <SessionTimer /></p>
+          <p>{t("allActivitiesMonitored", lang)}</p>
         </div>
       </div>
     </div>

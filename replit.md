@@ -10,6 +10,8 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+- **NDA Signing Flow**: Non-admin users must sign a 4-page Mutual NDA before accessing the platform. The `/nda` page shows contracting party details form (first name, last name, company), 4 pages of NDA content with initials required per page, and a final signature + acceptance step. Admin users bypass NDA entirely. `useNdaGate` hook in Router checks auth state before querying `/api/nda/status` to prevent cache bypass. Login invalidates NDA status cache.
+- **Dashboard Circle Sizing**: App circles enlarged to 27% container size (from 24%), overall container increased to 560px (from 480px), reduced vertical spacing below the circular arrangement.
 - **App Configs & Hover Tooltips**: Dashboard app circles show rich hover tooltips with descriptions, use cases, page links, and datasheet links fetched from the `app_configs` database table via `/api/apps`
 - **Admin App Management**: New page at `/admin/apps` for editing app details (name, subtitle, description, use cases, page URL, datasheet URL, brand color). Accessible via "Apps" button in dashboard header for admin users.
 - **Datasheet Viewer**: View-only datasheet page at `/datasheet/:appId` with watermark overlay (CareFlow logo, user email, "Strictly Confidential" text) using iframe with sandbox restrictions

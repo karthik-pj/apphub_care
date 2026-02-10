@@ -296,12 +296,30 @@ function generateNdaPdf(sigData: {
   initialsPage3: string;
   initialsPage4: string;
   signedAt: string;
-}) {
+}, userEmail: string) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const pageWidth = 210;
+  const pageHeight = 297;
   const margin = 25;
   const contentWidth = pageWidth - margin * 2;
   let y = 30;
+
+  function addWatermark() {
+    doc.saveGraphicsState();
+    const gState = new (doc as any).GState({ opacity: 0.06 });
+    doc.setGState(gState);
+    doc.setFontSize(10);
+    doc.setTextColor(46, 92, 191);
+    doc.setFont("helvetica", "normal");
+    const watermarkText = `${userEmail}  |  CareFlow Confidential`;
+    const spacing = 45;
+    for (let wy = 30; wy < pageHeight - 10; wy += spacing) {
+      for (let wx = -40; wx < pageWidth + 40; wx += 90) {
+        doc.text(watermarkText, wx, wy, { angle: 35 });
+      }
+    }
+    doc.restoreGraphicsState();
+  }
 
   function addConfidentialHeader() {
     doc.setFontSize(8);
@@ -323,6 +341,7 @@ function generateNdaPdf(sigData: {
 
   function checkPageBreak(needed: number): void {
     if (y + needed > 270) {
+      addWatermark();
       doc.addPage();
       y = 25;
       addConfidentialHeader();
@@ -435,6 +454,7 @@ function generateNdaPdf(sigData: {
 
   addPageNumber(1);
   addInitials(sigData.initialsPage1);
+  addWatermark();
 
   doc.addPage();
   y = 25;
@@ -475,6 +495,7 @@ function generateNdaPdf(sigData: {
 
   addPageNumber(2);
   addInitials(sigData.initialsPage2);
+  addWatermark();
 
   doc.addPage();
   y = 25;
@@ -506,6 +527,7 @@ function generateNdaPdf(sigData: {
 
   addPageNumber(3);
   addInitials(sigData.initialsPage3);
+  addWatermark();
 
   doc.addPage();
   y = 25;
@@ -545,6 +567,7 @@ function generateNdaPdf(sigData: {
 
   addPageNumber(4);
   addInitials(sigData.initialsPage4);
+  addWatermark();
 
   doc.addPage();
   y = 30;
@@ -601,6 +624,7 @@ function generateNdaPdf(sigData: {
   doc.setFont("helvetica", "normal");
   doc.text(`Digitally signed on ${signedDate}`, colRight, y);
 
+  addWatermark();
   doc.save("CareFlow_MNDA_Signed.pdf");
 }
 
@@ -619,6 +643,10 @@ export default function NdaSignPage() {
   const [accepted, setAccepted] = useState(false);
   const [signed, setSigned] = useState(false);
   const [signedData, setSignedData] = useState<any>(null);
+
+  const userQuery = useQuery<any>({
+    queryKey: ["/api/auth/me"],
+  });
 
   const ndaStatusQuery = useQuery<any>({
     queryKey: ["/api/nda/status"],
@@ -700,7 +728,9 @@ export default function NdaSignPage() {
   function handleDownload() {
     const data = signedData || (alreadySigned ? ndaStatusQuery.data.signature : null);
     if (data) {
-      generateNdaPdf(data);
+      const email = userQuery.data?.username || "user@careflow.com";
+      generateNdaPdf(data, email);
+      apiRequest("POST", "/api/nda/download-log", {}).catch(() => {});
     }
   }
 

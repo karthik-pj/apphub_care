@@ -428,7 +428,46 @@ export async function registerRoutes(
         ndaVersion: "2.0",
       });
 
+      await storage.createActivityLog({
+        userId,
+        action: "nda_signed",
+        route: "/nda",
+        metadata: {
+          ndaVersion: "2.0",
+          firstName: parsed.data.firstName,
+          lastName: parsed.data.lastName,
+          company: parsed.data.company,
+          city: parsed.data.city,
+          country: parsed.data.country,
+          signedAt: sig.signedAt,
+        },
+      });
+
       res.json({ signed: true, signature: sig });
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/nda/download-log", requireAuth, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const sig = await storage.getNdaSignature(userId);
+      if (!sig) {
+        return res.status(400).json({ message: "NDA not signed" });
+      }
+      await storage.createActivityLog({
+        userId,
+        action: "nda_downloaded",
+        route: "/nda",
+        metadata: {
+          ndaVersion: sig.ndaVersion,
+          downloadedAt: new Date().toISOString(),
+          signerName: `${sig.firstName} ${sig.lastName}`,
+          company: sig.company,
+        },
+      });
+      res.json({ logged: true });
     } catch (error) {
       res.status(500).json({ message: "Internal server error" });
     }

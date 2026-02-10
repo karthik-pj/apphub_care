@@ -24,7 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Lock, Mail, Shield, Globe } from "lucide-react";
+import { Lock, Mail, Shield, Globe, Eye, EyeOff } from "lucide-react";
 import { t, getLang, setLang as persistLang, langLabels } from "@/lib/i18n";
 import careflowLogo from "@assets/CF_Logo_schattiert_1770733929107.png";
 
@@ -39,6 +39,7 @@ export default function LoginPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [rememberMe, setRememberMe] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [lang, setLangState] = useState(getLang);
 
   function setLang(code: string) {
@@ -186,12 +187,23 @@ export default function LoginPage() {
                       <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "#9ca3af" }} />
                         <Input
-                          type="password"
+                          type={showPassword ? "text" : "password"}
                           placeholder={t("passwordPlaceholder", lang)}
-                          className="pl-10 bg-white border-gray-200"
+                          className="pl-10 pr-10 bg-white border-gray-200"
                           data-testid="input-password"
                           {...field}
                         />
+                        <button
+                          type="button"
+                          className="absolute right-3 top-1/2 -translate-y-1/2"
+                          onClick={() => setShowPassword(!showPassword)}
+                          data-testid="button-toggle-password"
+                          tabIndex={-1}
+                        >
+                          {showPassword
+                            ? <EyeOff className="w-4 h-4" style={{ color: "#9ca3af" }} />
+                            : <Eye className="w-4 h-4" style={{ color: "#9ca3af" }} />}
+                        </button>
                       </div>
                     </FormControl>
                     <FormMessage />

@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -30,7 +31,6 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { AppsCircle } from "@/components/apps-circle";
-import { useState, useEffect } from "react";
 import careflowLogo from "@assets/CF_Logo_schattiert_1770731931411.png";
 import { t, getLang, setLang as persistLang, langLabels } from "@/lib/i18n";
 
@@ -85,6 +85,12 @@ export default function DashboardPage() {
     },
   });
 
+  useEffect(() => {
+    if (userQuery.isError) {
+      setLocation("/");
+    }
+  }, [userQuery.isError, setLocation]);
+
   if (userQuery.isLoading) {
     return (
       <div className="min-h-screen" style={{ background: "linear-gradient(135deg, #f0f4f8 0%, #dce8f5 100%)" }}>
@@ -105,7 +111,6 @@ export default function DashboardPage() {
   }
 
   if (userQuery.isError) {
-    setLocation("/");
     return null;
   }
 

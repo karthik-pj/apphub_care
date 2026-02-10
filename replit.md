@@ -1,0 +1,93 @@
+# CareFlow Systems Platform
+
+## Overview
+
+CareFlow Systems is a healthcare platform login and dashboard application. It serves as the entry point to a suite of 8 interconnected healthcare apps (CareBuild, CareSet, CareVie, CareAlert, CareLog, CarePath, CareOrg, CareAPI) that together form a complete care ecosystem. The application currently provides authentication (login page) and a dashboard showing the available apps in a distinctive circular arrangement representing the "data backbone" architecture.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend
+- **Framework**: React 18 with TypeScript
+- **Routing**: Wouter (lightweight client-side router) — not React Router
+- **State/Data Fetching**: TanStack React Query for server state management
+- **Forms**: React Hook Form with Zod validation via `@hookform/resolvers`
+- **Styling**: Tailwind CSS with CSS variables for theming (light/dark mode support)
+- **UI Components**: shadcn/ui component library (new-york style) built on Radix UI primitives. Components live in `client/src/components/ui/`
+- **Animations**: Framer Motion (used in the circular app arrangement component)
+- **Fonts**: DM Sans, Playfair Display, Fira Code, Geist Mono (loaded from Google Fonts)
+- **Build Tool**: Vite with React plugin
+- **Path Aliases**: `@/` maps to `client/src/`, `@shared/` maps to `shared/`, `@assets/` maps to `attached_assets/`
+
+### Backend
+- **Runtime**: Node.js with TypeScript (via tsx)
+- **Framework**: Express 5
+- **API Pattern**: REST API under `/api/` prefix. Routes defined in `server/routes.ts`
+- **Authentication**: Session-based auth using `express-session` with PostgreSQL session store (`connect-pg-simple`). Password hashing uses Node's built-in `scrypt` with random salts
+- **Database ORM**: Drizzle ORM with PostgreSQL dialect
+- **Schema Location**: `shared/schema.ts` — shared between client and server for type safety
+- **Database Schema Management**: `drizzle-kit push` (no migration files needed for dev)
+- **Seeding**: `server/seed.ts` seeds a demo user on startup
+
+### Project Structure
+```
+client/           → React frontend (Vite)
+  src/
+    components/   → App components + shadcn/ui components
+    pages/        → Route pages (login, dashboard, not-found)
+    hooks/        → Custom React hooks
+    lib/          → Utilities (queryClient, cn helper)
+server/           → Express backend
+  index.ts        → Server entry point
+  routes.ts       → API route definitions
+  storage.ts      → Database access layer (IStorage interface)
+  auth.ts         → Password hashing/comparison
+  seed.ts         → Database seeding
+  db.ts           → Drizzle/PostgreSQL connection
+  vite.ts         → Vite dev server middleware
+  static.ts       → Production static file serving
+shared/           → Shared code between client and server
+  schema.ts       → Drizzle table definitions + Zod schemas
+migrations/       → Drizzle migration output directory
+attached_assets/  → Design assets and reference files
+script/           → Build scripts
+```
+
+### Key Design Decisions
+
+1. **Shared Schema**: The `shared/` directory contains Drizzle table definitions and Zod validation schemas used by both frontend and backend, ensuring type consistency across the stack.
+
+2. **Storage Interface Pattern**: `server/storage.ts` defines an `IStorage` interface with a `DatabaseStorage` implementation. This abstraction allows swapping storage backends if needed.
+
+3. **Session-based Auth (not JWT)**: Uses server-side sessions stored in PostgreSQL. The session secret defaults to a hardcoded value but should use `SESSION_SECRET` env var in production.
+
+4. **Single Server Architecture**: In development, Vite runs as middleware inside Express. In production, Express serves the pre-built static files from `dist/public/`.
+
+5. **Build Process**: Custom build script (`script/build.ts`) uses Vite for the frontend and esbuild for the server, bundling select dependencies to reduce cold start times.
+
+## External Dependencies
+
+### Database
+- **PostgreSQL** — Required. Connection via `DATABASE_URL` environment variable
+- Used for both application data (users table) and session storage (auto-created `session` table)
+
+### Environment Variables
+- `DATABASE_URL` — PostgreSQL connection string (required)
+- `SESSION_SECRET` — Session encryption key (optional, has default fallback)
+
+### Key NPM Packages
+- `drizzle-orm` + `drizzle-kit` — ORM and schema management
+- `express-session` + `connect-pg-simple` — Session management with PG store
+- `framer-motion` — Animations (circular app arrangement)
+- `wouter` — Client-side routing
+- `@tanstack/react-query` — Server state management
+- `react-hook-form` + `zod` — Form handling and validation
+- Full shadcn/ui component set via Radix UI primitives
+
+### Replit-specific
+- `@replit/vite-plugin-runtime-error-modal` — Runtime error overlay
+- `@replit/vite-plugin-cartographer` — Dev tooling (dev only)
+- `@replit/vite-plugin-dev-banner` — Dev banner (dev only)

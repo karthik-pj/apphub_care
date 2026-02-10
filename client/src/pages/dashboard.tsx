@@ -216,7 +216,7 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <div className="flex items-start justify-center pt-0 md:pt-1">
+        <div className="flex items-start justify-center pt-4 md:pt-6">
           <div className="hidden md:block">
             <AppsCircle size={560} />
           </div>

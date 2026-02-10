@@ -392,6 +392,15 @@ export async function registerRoutes(
           firstName: sig.firstName,
           lastName: sig.lastName,
           company: sig.company,
+          street: sig.street,
+          city: sig.city,
+          country: sig.country,
+          signatureText: sig.signatureText,
+          initialsPage1: sig.initialsPage1,
+          initialsPage2: sig.initialsPage2,
+          initialsPage3: sig.initialsPage3,
+          initialsPage4: sig.initialsPage4,
+          ndaVersion: sig.ndaVersion,
           signedAt: sig.signedAt,
         } : null,
       });
@@ -416,7 +425,7 @@ export async function registerRoutes(
       const sig = await storage.createNdaSignature({
         userId,
         ...parsed.data,
-        ndaVersion: "1.0",
+        ndaVersion: "2.0",
       });
 
       res.json({ signed: true, signature: sig });

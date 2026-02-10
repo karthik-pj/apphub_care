@@ -23,8 +23,9 @@ const apps = [
 ];
 
 export function AppsCircle({ size = 500 }: { size?: number }) {
-  const centerSize = size * 0.32;
-  const nodeSize = size * 0.18;
+  const centerSize = size * 0.28;
+  const nodeSize = size * 0.19;
+  const iconSize = size * 0.055;
   const radius = size * 0.38;
 
   return (
@@ -41,25 +42,19 @@ export function AppsCircle({ size = 500 }: { size?: number }) {
               y1={size / 2}
               x2={x}
               y2={y}
-              stroke="url(#lineGrad)"
-              strokeWidth={2}
-              strokeDasharray="6 4"
+              stroke={`${app.color}60`}
+              strokeWidth={1.5}
+              strokeDasharray="4 6"
               initial={{ pathLength: 0, opacity: 0 }}
-              animate={{ pathLength: 1, opacity: 0.4 }}
+              animate={{ pathLength: 1, opacity: 0.5 }}
               transition={{ duration: 1, delay: 0.3 + i * 0.1 }}
             />
           );
         })}
-        <defs>
-          <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#2e5cbf" stopOpacity="0.4" />
-            <stop offset="100%" stopColor="#008ed3" stopOpacity="0.2" />
-          </linearGradient>
-        </defs>
       </svg>
 
       <motion.div
-        className="absolute flex flex-col items-center justify-center rounded-full text-white shadow-lg"
+        className="absolute flex flex-col items-center justify-center rounded-full text-white"
         style={{
           width: centerSize,
           height: centerSize,
@@ -67,6 +62,7 @@ export function AppsCircle({ size = 500 }: { size?: number }) {
           left: "50%",
           transform: "translate(-50%, -50%)",
           background: "linear-gradient(135deg, #2e5cbf 0%, #008ed3 100%)",
+          boxShadow: "0 8px 32px rgba(46, 92, 191, 0.4)",
           zIndex: 10,
         }}
         initial={{ scale: 0, opacity: 0 }}
@@ -74,9 +70,13 @@ export function AppsCircle({ size = 500 }: { size?: number }) {
         transition={{ duration: 0.6, type: "spring", stiffness: 200 }}
         data-testid="center-core"
       >
-        <Heart className="w-8 h-8 mb-1" />
-        <span className="font-serif text-lg font-bold leading-tight text-center">CareFlow</span>
-        <span className="text-[0.65rem] opacity-90 mt-0.5">Data Backbone</span>
+        <Heart className="mb-1" style={{ width: iconSize * 0.9, height: iconSize * 0.9 }} />
+        <span className="font-bold leading-tight text-center" style={{ fontFamily: '"AA Stetica Medium", sans-serif', fontSize: size * 0.038 }}>
+          CareFlow
+        </span>
+        <span className="opacity-80 mt-0.5" style={{ fontSize: size * 0.022 }}>
+          Data Backbone
+        </span>
       </motion.div>
 
       {apps.map((app, i) => {
@@ -88,27 +88,28 @@ export function AppsCircle({ size = 500 }: { size?: number }) {
         return (
           <motion.div
             key={app.name}
-            className="absolute flex flex-col items-center justify-center rounded-full bg-white cursor-pointer"
+            className="absolute flex flex-col items-center justify-center rounded-full cursor-pointer"
             style={{
               width: nodeSize,
               height: nodeSize,
               left: x,
               top: y,
-              border: `3px solid ${app.color}`,
-              boxShadow: `0 6px 20px ${app.color}20`,
+              background: `radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), rgba(255,255,255,0.85))`,
+              border: `2.5px solid ${app.color}`,
+              boxShadow: `0 4px 16px ${app.color}30, 0 2px 8px rgba(0,0,0,0.08)`,
               zIndex: 5,
             }}
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.2 + i * 0.08, type: "spring", stiffness: 260, damping: 20 }}
-            whileHover={{ scale: 1.12, boxShadow: `0 10px 30px ${app.color}40`, zIndex: 20 }}
+            whileHover={{ scale: 1.15, boxShadow: `0 8px 28px ${app.color}50, 0 4px 12px rgba(0,0,0,0.12)`, zIndex: 20 }}
             data-testid={`app-node-${app.name.toLowerCase()}`}
           >
-            <Icon className="w-6 h-6 mb-1" style={{ color: app.color }} />
-            <span className="text-[0.65rem] font-semibold text-center leading-tight" style={{ color: "#1a2332" }}>
+            <Icon className="mb-0.5" style={{ color: app.color, width: iconSize, height: iconSize }} />
+            <span className="font-semibold text-center leading-tight" style={{ color: "#1a2332", fontFamily: '"AA Stetica Medium", sans-serif', fontSize: size * 0.025 }}>
               {app.name}
             </span>
-            <span className="text-[0.5rem] text-center leading-tight" style={{ color: "#6B7280" }}>
+            <span className="text-center leading-tight" style={{ color: "#6B7280", fontSize: size * 0.018 }}>
               {app.subtitle}
             </span>
           </motion.div>

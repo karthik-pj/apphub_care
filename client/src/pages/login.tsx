@@ -27,7 +27,6 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Lock, Mail, Shield, Globe } from "lucide-react";
 import { AppsCircle } from "@/components/apps-circle";
-import careflowLogo from "@assets/CF_Logo_schattiert_1770731931411.png";
 
 const loginSchema = z.object({
   username: z.string().min(1, "Email is required").email("Enter a valid email"),
@@ -96,30 +95,18 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex flex-col relative overflow-hidden">
       <div
-        className="relative w-full flex flex-col items-center justify-center px-4 py-12 md:py-16"
-        style={{
-          background: "linear-gradient(135deg, #2e5cbf 0%, #3a8fd4 35%, #4fc4d7 65%, #7adbc8 100%)",
-        }}
+        className="relative w-full flex flex-col items-end justify-end px-4"
+        style={{ minHeight: "260px" }}
       >
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div
-            className="absolute w-[700px] h-[700px] rounded-full -top-[250px] -left-[150px] opacity-20"
-            style={{ background: "radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%)" }}
-          />
-          <div
-            className="absolute w-[500px] h-[500px] rounded-full -bottom-[100px] -right-[100px] opacity-15"
-            style={{ background: "radial-gradient(circle, rgba(255,255,255,0.25) 0%, transparent 70%)" }}
-          />
-        </div>
+        <img
+          src="/images/careflow-hero-logo.png"
+          alt="CareFlow"
+          className="absolute inset-0 w-full h-full"
+          style={{ objectFit: "cover", objectPosition: "center" }}
+          data-testid="img-hero-logo"
+        />
 
-        <div className="relative z-10 flex flex-col items-center text-center max-w-3xl mx-auto">
-          <img
-            src={careflowLogo}
-            alt="CareFlow"
-            className="h-16 md:h-24 w-auto mb-6 drop-shadow-lg"
-            data-testid="img-hero-logo"
-          />
-
+        <div className="relative z-10 w-full flex flex-col items-center text-center pb-6 pt-2">
           <div className="flex items-center gap-2 mb-3">
             <Select value={lang} onValueChange={setLang}>
               <SelectTrigger
@@ -140,7 +127,7 @@ export default function LoginPage() {
           </div>
 
           <p
-            className="text-white/90 text-base md:text-xl font-light tracking-wide"
+            className="text-white/90 text-base md:text-xl font-light tracking-wide drop-shadow-sm"
             data-testid="text-tagline"
           >
             {taglines[lang]}

@@ -70,6 +70,37 @@ export const insertFeatureAccessSchema = createInsertSchema(featureAccess).pick(
   grantedBy: true,
 });
 
+export const ndaSignatures = pgTable("nda_signatures", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id).unique(),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  company: text("company").notNull(),
+  initialsPage1: text("initials_page1").notNull(),
+  initialsPage2: text("initials_page2").notNull(),
+  initialsPage3: text("initials_page3").notNull(),
+  initialsPage4: text("initials_page4").notNull(),
+  signatureText: text("signature_text").notNull(),
+  ndaVersion: text("nda_version").notNull().default("1.0"),
+  signedAt: timestamp("signed_at").defaultNow().notNull(),
+});
+
+export const insertNdaSignatureSchema = createInsertSchema(ndaSignatures).omit({
+  id: true,
+  signedAt: true,
+});
+
+export const ndaSignSchema = z.object({
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"),
+  company: z.string().min(1, "Company or organization is required"),
+  initialsPage1: z.string().min(1, "Initials required for page 1"),
+  initialsPage2: z.string().min(1, "Initials required for page 2"),
+  initialsPage3: z.string().min(1, "Initials required for page 3"),
+  initialsPage4: z.string().min(1, "Initials required for page 4"),
+  signatureText: z.string().min(2, "Signature is required"),
+});
+
 export const updateAppConfigSchema = z.object({
   name: z.string().optional(),
   subtitle: z.string().optional(),
@@ -88,6 +119,9 @@ export type InsertFeatureAccess = z.infer<typeof insertFeatureAccessSchema>;
 export type FeatureAccess = typeof featureAccess.$inferSelect;
 export type AppConfig = typeof appConfigs.$inferSelect;
 export type UpdateAppConfig = z.infer<typeof updateAppConfigSchema>;
+export type NdaSignature = typeof ndaSignatures.$inferSelect;
+export type InsertNdaSignature = z.infer<typeof insertNdaSignatureSchema>;
+export type NdaSignInput = z.infer<typeof ndaSignSchema>;
 
 export const loginSchema = z.object({
   username: z.string().min(1).email(),

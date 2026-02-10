@@ -1,7 +1,7 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { loginSchema, users, updateAppConfigSchema } from "@shared/schema";
+import { loginSchema, users, updateAppConfigSchema, ndaSignSchema } from "@shared/schema";
 import { hashPassword, comparePassword } from "./auth";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
@@ -368,6 +368,58 @@ export async function registerRoutes(
       }
       const config = await storage.upsertAppConfig(req.params.appId, parsed.data);
       res.json(config);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // --- NDA ---
+  app.get("/api/nda/status", requireAuth, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(401).json({ message: "User not found" });
+      }
+      if (user.role === "admin") {
+        return res.json({ signed: true, isAdmin: true });
+      }
+      const sig = await storage.getNdaSignature(userId);
+      res.json({
+        signed: !!sig,
+        isAdmin: false,
+        signature: sig ? {
+          firstName: sig.firstName,
+          lastName: sig.lastName,
+          company: sig.company,
+          signedAt: sig.signedAt,
+        } : null,
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/nda/sign", requireAuth, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const existing = await storage.getNdaSignature(userId);
+      if (existing) {
+        return res.status(409).json({ message: "NDA already signed" });
+      }
+
+      const parsed = ndaSignSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid data", errors: parsed.error.issues });
+      }
+
+      const sig = await storage.createNdaSignature({
+        userId,
+        ...parsed.data,
+        ndaVersion: "1.0",
+      });
+
+      res.json({ signed: true, signature: sig });
     } catch (error) {
       res.status(500).json({ message: "Internal server error" });
     }

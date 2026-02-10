@@ -27,9 +27,9 @@ const appDefaults = [
 ];
 
 export function AppsCircle({ size = 500 }: { size?: number }) {
-  const nodeSize = size * 0.24;
-  const iconSize = size * 0.07;
-  const radius = size * 0.37;
+  const nodeSize = size * 0.27;
+  const iconSize = size * 0.08;
+  const radius = size * 0.35;
   const [hoveredApp, setHoveredApp] = useState<string | null>(null);
 
   const { data: appConfigs } = useQuery<AppConfig[]>({

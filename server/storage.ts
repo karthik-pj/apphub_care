@@ -7,10 +7,13 @@ import {
   type InsertFeatureAccess,
   type AppConfig,
   type UpdateAppConfig,
+  type NdaSignature,
+  type InsertNdaSignature,
   users,
   activityLogs,
   featureAccess,
   appConfigs,
+  ndaSignatures,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql, count } from "drizzle-orm";
@@ -35,6 +38,9 @@ export interface IStorage {
   listAppConfigs(): Promise<AppConfig[]>;
   getAppConfig(appId: string): Promise<AppConfig | undefined>;
   upsertAppConfig(appId: string, data: UpdateAppConfig): Promise<AppConfig>;
+
+  getNdaSignature(userId: string): Promise<NdaSignature | undefined>;
+  createNdaSignature(data: InsertNdaSignature): Promise<NdaSignature>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -181,6 +187,16 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return created;
+  }
+
+  async getNdaSignature(userId: string): Promise<NdaSignature | undefined> {
+    const [sig] = await db.select().from(ndaSignatures).where(eq(ndaSignatures.userId, userId));
+    return sig;
+  }
+
+  async createNdaSignature(data: InsertNdaSignature): Promise<NdaSignature> {
+    const [sig] = await db.insert(ndaSignatures).values(data).returning();
+    return sig;
   }
 }
 

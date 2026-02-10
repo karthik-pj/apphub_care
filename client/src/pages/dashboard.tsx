@@ -199,7 +199,7 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <main className="relative z-10 flex-1 flex flex-col items-center px-4">
+      <main className="relative z-10 flex flex-col items-center px-4">
         <div className="text-center mt-4 md:mt-6 mb-2">
           <h1
             className="text-2xl md:text-3xl font-bold text-white drop-shadow-md mb-2"
@@ -246,7 +246,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <footer className="relative z-20 text-center py-2">
+      <footer className="relative z-20 text-center py-1">
         <p className="text-white/70 text-xs tracking-wide" data-testid="text-copyright">
           &copy;2026 CareFlow Systems GmbH &middot; V 1.0.0
         </p>

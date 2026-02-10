@@ -33,7 +33,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { useState } from "react";
-import careflowLogo from "@assets/CF_Logo_schattiert_1770731931411.png";
+import careflowLogo from "@assets/CF_Logo_schattiert_1770733929107.png";
 import { t, getLang, setLang as persistLang, langLabels } from "@/lib/i18n";
 
 interface UserRecord {
@@ -158,21 +158,21 @@ export default function AdminUsersPage() {
 
   if (usersQuery.isLoading) {
     return (
-      <div className="min-h-screen" style={{ background: "linear-gradient(135deg, #f0f4f8 0%, #dce8f5 100%)" }}>
-        <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b shadow-sm">
-          <div className="max-w-7xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
-            <div className="flex items-center gap-3">
-              <Skeleton className="h-9 w-9 rounded-md" />
-              <Skeleton className="h-6 w-40" />
-            </div>
-            <Skeleton className="h-9 w-32" />
+      <div
+        className="min-h-screen flex flex-col"
+        style={{ background: "linear-gradient(135deg, #2e5cbf 0%, #3a7fd4 25%, #4fb8d7 50%, #6ed4c8 75%, #7adbc8 100%)" }}
+      >
+        <header className="sticky top-0 z-50 px-4 md:px-6 py-3">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 flex-wrap">
+            <Skeleton className="h-10 w-40 bg-white/20" />
+            <Skeleton className="h-9 w-32 bg-white/20" />
           </div>
         </header>
-        <main className="max-w-7xl mx-auto px-4 md:px-6 py-6 space-y-4">
-          <Skeleton className="h-10 w-64" />
+        <main className="max-w-7xl mx-auto px-4 md:px-6 py-6 space-y-4 w-full">
+          <Skeleton className="h-10 w-64 bg-white/20" />
           <div className="space-y-3">
             {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-24 w-full rounded-xl" />
+              <Skeleton key={i} className="h-24 w-full rounded-xl bg-white/10" />
             ))}
           </div>
         </main>
@@ -183,26 +183,28 @@ export default function AdminUsersPage() {
   const users = usersQuery.data || [];
 
   return (
-    <div className="min-h-screen" style={{ background: "linear-gradient(135deg, #f0f4f8 0%, #dce8f5 100%)" }}>
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
+    <div
+      className="min-h-screen flex flex-col relative overflow-hidden"
+      style={{ background: "linear-gradient(135deg, #2e5cbf 0%, #3a7fd4 25%, #4fb8d7 50%, #6ed4c8 75%, #7adbc8 100%)" }}
+    >
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div
+          className="absolute w-[800px] h-[800px] rounded-full -top-[300px] -left-[200px] opacity-15"
+          style={{ background: "radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%)" }}
+        />
+        <div
+          className="absolute w-[600px] h-[600px] rounded-full -bottom-[200px] -right-[150px] opacity-10"
+          style={{ background: "radial-gradient(circle, rgba(255,255,255,0.25) 0%, transparent 70%)" }}
+        />
+      </div>
+
+      <header className="relative z-20 sticky top-0 px-4 md:px-6 py-3" style={{ background: "rgba(46, 92, 191, 0.6)", backdropFilter: "blur(16px)" }}>
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">
-            <div
-              className="h-9 rounded-md flex items-center justify-center"
-              style={{ background: "linear-gradient(135deg, #2e5cbf, #008ed3)" }}
-            >
-              <img src={careflowLogo} alt="CareFlow" className="h-7 w-auto px-2" />
-            </div>
-            <span
-              className="font-serif text-xl font-bold hidden sm:inline"
-              style={{ color: "#2e5cbf", fontFamily: '"AA Stetica Medium", sans-serif' }}
-              data-testid="text-admin-brand"
-            >
-              CareFlow Systems
-            </span>
+            <img src={careflowLogo} alt="CareFlow" className="h-10 w-auto drop-shadow-lg" data-testid="img-admin-logo" />
           </div>
           <Link href="/dashboard" data-testid="link-back-dashboard">
-            <Button variant="outline">
+            <Button variant="outline" className="border-white/30 bg-white/15 text-white backdrop-blur-md">
               <ArrowLeft className="w-4 h-4 mr-1" />
               Back to Dashboard
             </Button>
@@ -210,32 +212,32 @@ export default function AdminUsersPage() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 md:px-6 py-6 space-y-6">
+      <main className="relative z-10 max-w-7xl mx-auto px-4 md:px-6 py-6 space-y-6 w-full flex-1">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">
             <div
               className="w-10 h-10 rounded-md flex items-center justify-center text-white"
-              style={{ background: "linear-gradient(135deg, #2e5cbf, #008ed3)" }}
+              style={{ background: "rgba(255,255,255,0.2)" }}
             >
               <Users className="w-5 h-5" />
             </div>
             <div>
               <h1
-                className="text-2xl font-bold"
-                style={{ color: "#1a2332", fontFamily: '"AA Stetica Medium", sans-serif' }}
+                className="text-2xl font-bold text-white"
+                style={{ fontFamily: '"AA Stetica Medium", sans-serif' }}
                 data-testid="text-page-title"
               >
                 User Management
               </h1>
-              <p className="text-sm text-muted-foreground" data-testid="text-user-count">
+              <p className="text-sm text-white/70" data-testid="text-user-count">
                 {users.length} user{users.length !== 1 ? "s" : ""} total
               </p>
             </div>
           </div>
           <Button
             onClick={() => setCreateOpen(true)}
-            style={{ background: "linear-gradient(135deg, #2e5cbf, #008ed3)" }}
-            className="text-white"
+            className="text-white border-white/30 bg-white/15 backdrop-blur-md"
+            variant="outline"
             data-testid="button-create-user"
           >
             <Plus className="w-4 h-4 mr-1" />
@@ -245,7 +247,7 @@ export default function AdminUsersPage() {
 
         <div className="space-y-3" data-testid="user-list">
           {users.length === 0 ? (
-            <Card className="border-0 shadow-md bg-white">
+            <Card className="border-0 shadow-md bg-white/90 backdrop-blur-md">
               <CardContent className="p-8 text-center">
                 <Users className="w-12 h-12 mx-auto text-muted-foreground mb-3" />
                 <p className="text-muted-foreground" data-testid="text-no-users">No users found. Create a new user to get started.</p>
@@ -255,7 +257,7 @@ export default function AdminUsersPage() {
             users.map((user) => (
               <Card
                 key={user.id}
-                className="border-0 shadow-md bg-white overflow-visible"
+                className="border-0 shadow-md bg-white/90 backdrop-blur-md overflow-visible"
                 data-testid={`card-user-${user.id}`}
               >
                 <CardContent className="p-4 md:p-5">
@@ -345,6 +347,12 @@ export default function AdminUsersPage() {
           )}
         </div>
       </main>
+
+      <footer className="relative z-10 text-center py-3">
+        <p className="text-white/40 text-xs tracking-wide" data-testid="text-copyright">
+          &copy;2026 CareFlow Systems GmbH &middot; V 1.0.0
+        </p>
+      </footer>
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent data-testid="dialog-create-user">

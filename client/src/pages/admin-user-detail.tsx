@@ -40,7 +40,7 @@ import {
   ToggleLeft,
 } from "lucide-react";
 import { useState } from "react";
-import careflowLogo from "@assets/CF_Logo_schattiert_1770731931411.png";
+import careflowLogo from "@assets/CF_Logo_schattiert_1770733929107.png";
 
 interface UserRecord {
   id: string;
@@ -79,14 +79,14 @@ interface FeatureRecord {
 }
 
 const appDefs = [
-  { id: "carebuild", name: "CareBuild", color: "#FF6B35" },
-  { id: "careset", name: "CareSet", color: "#00C48C" },
-  { id: "carevie", name: "CareVie", color: "#8B5CF6" },
-  { id: "carealert", name: "CareAlert", color: "#F59E0B" },
-  { id: "carelog", name: "CareLog", color: "#3B82F6" },
-  { id: "carepath", name: "CarePath", color: "#EC4899" },
-  { id: "careorg", name: "CareOrg", color: "#10B981" },
-  { id: "careapi", name: "CareAPI", color: "#6366F1" },
+  { id: "carebuild", name: "CareBuild", color: "#2e5cbf" },
+  { id: "careset", name: "CareSet", color: "#008ed3" },
+  { id: "carevie", name: "CareVie", color: "#6B5FA0" },
+  { id: "carealert", name: "CareAlert", color: "#D4952A" },
+  { id: "carelog", name: "CareLog", color: "#3DA4D4" },
+  { id: "carepath", name: "CarePath", color: "#C0503A" },
+  { id: "careorg", name: "CareOrg", color: "#4DB8A8" },
+  { id: "careapi", name: "CareAPI", color: "#5A5A5A" },
 ];
 
 function getActionIcon(action: string) {
@@ -233,24 +233,24 @@ export default function AdminUserDetailPage() {
 
   if (usersQuery.isLoading) {
     return (
-      <div className="min-h-screen" style={{ background: "linear-gradient(135deg, #f0f4f8 0%, #dce8f5 100%)" }}>
-        <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b shadow-sm">
-          <div className="max-w-7xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
-            <div className="flex items-center gap-3">
-              <Skeleton className="h-9 w-9 rounded-md" />
-              <Skeleton className="h-6 w-40" />
-            </div>
-            <Skeleton className="h-9 w-32" />
+      <div
+        className="min-h-screen flex flex-col"
+        style={{ background: "linear-gradient(135deg, #2e5cbf 0%, #3a7fd4 25%, #4fb8d7 50%, #6ed4c8 75%, #7adbc8 100%)" }}
+      >
+        <header className="sticky top-0 z-50 px-4 md:px-6 py-3">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 flex-wrap">
+            <Skeleton className="h-10 w-40 bg-white/20" />
+            <Skeleton className="h-9 w-32 bg-white/20" />
           </div>
         </header>
-        <main className="max-w-7xl mx-auto px-4 md:px-6 py-6 space-y-6">
-          <Skeleton className="h-48 w-full rounded-xl" />
+        <main className="max-w-7xl mx-auto px-4 md:px-6 py-6 space-y-6 w-full">
+          <Skeleton className="h-48 w-full rounded-xl bg-white/10" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-24 w-full rounded-xl" />
+              <Skeleton key={i} className="h-24 w-full rounded-xl bg-white/10" />
             ))}
           </div>
-          <Skeleton className="h-64 w-full rounded-xl" />
+          <Skeleton className="h-64 w-full rounded-xl bg-white/10" />
         </main>
       </div>
     );
@@ -261,8 +261,11 @@ export default function AdminUserDetailPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "linear-gradient(135deg, #f0f4f8 0%, #dce8f5 100%)" }}>
-        <Card className="border-0 shadow-md bg-white max-w-md w-full">
+      <div
+        className="min-h-screen flex items-center justify-center"
+        style={{ background: "linear-gradient(135deg, #2e5cbf 0%, #3a7fd4 25%, #4fb8d7 50%, #6ed4c8 75%, #7adbc8 100%)" }}
+      >
+        <Card className="border-0 shadow-xl bg-white/90 backdrop-blur-md max-w-md w-full">
           <CardContent className="p-8 text-center">
             <User className="w-12 h-12 mx-auto text-muted-foreground mb-3" />
             <p className="text-muted-foreground mb-4" data-testid="text-user-not-found">User not found</p>
@@ -314,26 +317,28 @@ export default function AdminUserDetailPage() {
   const features = featuresQuery.data || [];
 
   return (
-    <div className="min-h-screen" style={{ background: "linear-gradient(135deg, #f0f4f8 0%, #dce8f5 100%)" }}>
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
+    <div
+      className="min-h-screen flex flex-col relative overflow-hidden"
+      style={{ background: "linear-gradient(135deg, #2e5cbf 0%, #3a7fd4 25%, #4fb8d7 50%, #6ed4c8 75%, #7adbc8 100%)" }}
+    >
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div
+          className="absolute w-[800px] h-[800px] rounded-full -top-[300px] -left-[200px] opacity-15"
+          style={{ background: "radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%)" }}
+        />
+        <div
+          className="absolute w-[600px] h-[600px] rounded-full -bottom-[200px] -right-[150px] opacity-10"
+          style={{ background: "radial-gradient(circle, rgba(255,255,255,0.25) 0%, transparent 70%)" }}
+        />
+      </div>
+
+      <header className="relative z-20 sticky top-0 px-4 md:px-6 py-3" style={{ background: "rgba(46, 92, 191, 0.6)", backdropFilter: "blur(16px)" }}>
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">
-            <div
-              className="h-9 rounded-md flex items-center justify-center"
-              style={{ background: "linear-gradient(135deg, #2e5cbf, #008ed3)" }}
-            >
-              <img src={careflowLogo} alt="CareFlow" className="h-7 w-auto px-2" />
-            </div>
-            <span
-              className="font-serif text-xl font-bold hidden sm:inline"
-              style={{ color: "#2e5cbf", fontFamily: '"AA Stetica Medium", sans-serif' }}
-              data-testid="text-admin-brand"
-            >
-              CareFlow Systems
-            </span>
+            <img src={careflowLogo} alt="CareFlow" className="h-10 w-auto drop-shadow-lg" data-testid="img-admin-logo" />
           </div>
           <Link href="/admin/users" data-testid="link-back-users">
-            <Button variant="outline">
+            <Button variant="outline" className="border-white/30 bg-white/15 text-white backdrop-blur-md">
               <ArrowLeft className="w-4 h-4 mr-1" />
               Back to Users
             </Button>
@@ -341,8 +346,8 @@ export default function AdminUserDetailPage() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 md:px-6 py-6 space-y-6">
-        <Card className="border-0 shadow-md bg-white overflow-visible" data-testid="card-user-info">
+      <main className="relative z-10 max-w-7xl mx-auto px-4 md:px-6 py-6 space-y-6 w-full flex-1">
+        <Card className="border-0 shadow-md bg-white/90 backdrop-blur-md overflow-visible" data-testid="card-user-info">
           <CardContent className="p-6">
             <div className="flex items-start justify-between gap-4 flex-wrap">
               <div className="flex items-center gap-4">
@@ -422,7 +427,7 @@ export default function AdminUserDetailPage() {
             ))
           ) : stats ? (
             <>
-              <Card className="border-0 shadow-md bg-white overflow-visible" data-testid="card-stat-sessions">
+              <Card className="border-0 shadow-md bg-white/90 backdrop-blur-md overflow-visible" data-testid="card-stat-sessions">
                 <CardContent className="p-5">
                   <div className="flex items-center gap-3">
                     <div
@@ -440,7 +445,7 @@ export default function AdminUserDetailPage() {
                   </div>
                 </CardContent>
               </Card>
-              <Card className="border-0 shadow-md bg-white overflow-visible" data-testid="card-stat-duration">
+              <Card className="border-0 shadow-md bg-white/90 backdrop-blur-md overflow-visible" data-testid="card-stat-duration">
                 <CardContent className="p-5">
                   <div className="flex items-center gap-3">
                     <div
@@ -458,7 +463,7 @@ export default function AdminUserDetailPage() {
                   </div>
                 </CardContent>
               </Card>
-              <Card className="border-0 shadow-md bg-white overflow-visible" data-testid="card-stat-apps">
+              <Card className="border-0 shadow-md bg-white/90 backdrop-blur-md overflow-visible" data-testid="card-stat-apps">
                 <CardContent className="p-5">
                   <div className="flex items-center gap-3">
                     <div
@@ -480,7 +485,7 @@ export default function AdminUserDetailPage() {
           ) : null}
         </div>
 
-        <Card className="border-0 shadow-md bg-white overflow-visible" data-testid="card-feature-access">
+        <Card className="border-0 shadow-md bg-white/90 backdrop-blur-md overflow-visible" data-testid="card-feature-access">
           <CardHeader className="flex flex-row items-center justify-between gap-4 pb-4">
             <CardTitle
               className="text-lg"
@@ -538,7 +543,7 @@ export default function AdminUserDetailPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-0 shadow-md bg-white overflow-visible" data-testid="card-activity-timeline">
+        <Card className="border-0 shadow-md bg-white/90 backdrop-blur-md overflow-visible" data-testid="card-activity-timeline">
           <CardHeader className="flex flex-row items-center justify-between gap-4 pb-4">
             <CardTitle
               className="text-lg"
@@ -606,6 +611,12 @@ export default function AdminUserDetailPage() {
           </CardContent>
         </Card>
       </main>
+
+      <footer className="relative z-10 text-center py-3">
+        <p className="text-white/40 text-xs tracking-wide" data-testid="text-copyright">
+          &copy;2026 CareFlow Systems GmbH &middot; V 1.0.0
+        </p>
+      </footer>
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
         <DialogContent data-testid="dialog-edit-user">

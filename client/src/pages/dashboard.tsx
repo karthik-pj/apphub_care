@@ -8,6 +8,7 @@ import {
   Clock,
   Globe,
   Users,
+  AppWindow,
 } from "lucide-react";
 import {
   Select,
@@ -127,16 +128,28 @@ export default function DashboardPage() {
 
           <div className="flex items-center gap-3">
             {user?.role === "admin" && (
-              <Link href="/admin/users">
-                <Button
-                  variant="outline"
-                  className="border-white/30 bg-white/15 text-white backdrop-blur-md"
-                  data-testid="button-admin"
-                >
-                  <Users className="w-4 h-4 mr-1" />
-                  <span className="hidden sm:inline">Admin</span>
-                </Button>
-              </Link>
+              <>
+                <Link href="/admin/users">
+                  <Button
+                    variant="outline"
+                    className="border-white/30 bg-white/15 text-white backdrop-blur-md"
+                    data-testid="button-admin"
+                  >
+                    <Users className="w-4 h-4 mr-1" />
+                    <span className="hidden sm:inline">Admin</span>
+                  </Button>
+                </Link>
+                <Link href="/admin/apps">
+                  <Button
+                    variant="outline"
+                    className="border-white/30 bg-white/15 text-white backdrop-blur-md"
+                    data-testid="button-admin-apps"
+                  >
+                    <AppWindow className="w-4 h-4 mr-1" />
+                    <span className="hidden sm:inline">Apps</span>
+                  </Button>
+                </Link>
+              </>
             )}
             <Select value={lang} onValueChange={setLang}>
               <SelectTrigger

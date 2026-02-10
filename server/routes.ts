@@ -1,7 +1,7 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { loginSchema, users } from "@shared/schema";
+import { loginSchema, users, updateAppConfigSchema } from "@shared/schema";
 import { hashPassword, comparePassword } from "./auth";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
@@ -323,6 +323,51 @@ export async function registerRoutes(
       const userId = (req.session as any).userId;
       const features = await storage.getFeatureAccessForUser(userId);
       res.json(features);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // --- App configs (public for dashboard tooltips) ---
+  app.get("/api/apps", requireAuth, async (_req, res) => {
+    try {
+      const configs = await storage.listAppConfigs();
+      res.json(configs);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/apps/:appId", requireAuth, async (req, res) => {
+    try {
+      const config = await storage.getAppConfig(req.params.appId);
+      if (!config) {
+        return res.status(404).json({ message: "App not found" });
+      }
+      res.json(config);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // --- Admin: App config management ---
+  app.get("/api/admin/apps", requireAdmin, async (_req, res) => {
+    try {
+      const configs = await storage.listAppConfigs();
+      res.json(configs);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.patch("/api/admin/apps/:appId", requireAdmin, async (req, res) => {
+    try {
+      const parsed = updateAppConfigSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid data", errors: parsed.error.issues });
+      }
+      const config = await storage.upsertAppConfig(req.params.appId, parsed.data);
+      res.json(config);
     } catch (error) {
       res.status(500).json({ message: "Internal server error" });
     }

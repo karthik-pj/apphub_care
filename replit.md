@@ -10,8 +10,11 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+- **App Configs & Hover Tooltips**: Dashboard app circles show rich hover tooltips with descriptions, use cases, page links, and datasheet links fetched from the `app_configs` database table via `/api/apps`
+- **Admin App Management**: New page at `/admin/apps` for editing app details (name, subtitle, description, use cases, page URL, datasheet URL, brand color). Accessible via "Apps" button in dashboard header for admin users.
+- **Datasheet Viewer**: View-only datasheet page at `/datasheet/:appId` with watermark overlay (CareFlow logo, user email, "Strictly Confidential" text) using iframe with sandbox restrictions
 - **Activity Tracking**: `useActivityTracker` hook integrated at App.tsx Router level, auto-logs page visits with duration to `/api/activity`
-- **Admin Navigation**: Dashboard header shows "Admin" button for admin-role users, linking to `/admin/users`
+- **Admin Navigation**: Dashboard header shows "Admin" and "Apps" buttons for admin-role users
 - **Admin Panel**: User Management (list/create/edit/delete users) and User Detail pages (activity timeline, usage stats, feature toggles for 8 apps)
 - **Role-based Access**: Admin routes protected via `requireAdmin` middleware; dashboard conditionally shows admin navigation
 - **i18n**: Full translation system with localStorage persistence for login, dashboard, and admin pages (DE, EN, FR, ES, IT)
@@ -44,16 +47,17 @@ Preferred communication style: Simple, everyday language.
 - **Seeding**: `server/seed.ts` seeds a demo admin user on startup
 
 ### Database Schema
-- **users**: id, username, password, displayName, role (admin/user), status, company, phone, lastLoginAt, loginCount, createdAt
-- **activity_logs**: id, userId, action, details (jsonb), ipAddress, userAgent, createdAt
-- **feature_access**: id, userId, featureKey, enabled, grantedBy, grantedAt, createdAt
+- **users**: id, username, password, displayName, role (admin/user), status, createdAt, lastLoginAt
+- **activity_logs**: id, userId, action, appId, route, durationSeconds, metadata (jsonb), createdAt
+- **feature_access**: id, userId, appId, enabled, grantedAt, grantedBy
+- **app_configs**: appId (PK), name, subtitle, description, useCases (newline-separated), pageUrl, datasheetUrl, color, updatedAt
 
 ### Project Structure
 ```
 client/           → React frontend (Vite)
   src/
     components/   → App components + shadcn/ui components
-    pages/        → Route pages (login, dashboard, admin-users, admin-user-detail, not-found)
+    pages/        → Route pages (login, dashboard, admin-users, admin-user-detail, admin-apps, datasheet-viewer, not-found)
     hooks/        → Custom React hooks (use-activity-tracker, use-toast, etc.)
     lib/          → Utilities (queryClient, cn helper, i18n)
 server/           → Express backend

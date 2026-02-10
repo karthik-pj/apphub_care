@@ -8,6 +8,8 @@ import LoginPage from "@/pages/login";
 import DashboardPage from "@/pages/dashboard";
 import AdminUsersPage from "@/pages/admin-users";
 import AdminUserDetailPage from "@/pages/admin-user-detail";
+import AdminAppsPage from "@/pages/admin-apps";
+import DatasheetViewer from "@/pages/datasheet-viewer";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -18,6 +20,8 @@ function Router() {
       <Route path="/dashboard" component={DashboardPage} />
       <Route path="/admin/users" component={AdminUsersPage} />
       <Route path="/admin/users/:id" component={AdminUserDetailPage} />
+      <Route path="/admin/apps" component={AdminAppsPage} />
+      <Route path="/datasheet/:appId" component={DatasheetViewer} />
       <Route component={NotFound} />
     </Switch>
   );

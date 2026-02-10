@@ -5,9 +5,12 @@ import {
   type InsertActivityLog,
   type FeatureAccess,
   type InsertFeatureAccess,
+  type AppConfig,
+  type UpdateAppConfig,
   users,
   activityLogs,
   featureAccess,
+  appConfigs,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql, count } from "drizzle-orm";
@@ -28,6 +31,10 @@ export interface IStorage {
   getFeatureAccessForUser(userId: string): Promise<FeatureAccess[]>;
   setFeatureAccess(data: InsertFeatureAccess): Promise<FeatureAccess>;
   deleteFeatureAccess(userId: string, appId: string): Promise<void>;
+
+  listAppConfigs(): Promise<AppConfig[]>;
+  getAppConfig(appId: string): Promise<AppConfig | undefined>;
+  upsertAppConfig(appId: string, data: UpdateAppConfig): Promise<AppConfig>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -139,6 +146,41 @@ export class DatabaseStorage implements IStorage {
 
   async deleteFeatureAccess(userId: string, appId: string): Promise<void> {
     await db.delete(featureAccess).where(and(eq(featureAccess.userId, userId), eq(featureAccess.appId, appId)));
+  }
+
+  async listAppConfigs(): Promise<AppConfig[]> {
+    return db.select().from(appConfigs).orderBy(appConfigs.appId);
+  }
+
+  async getAppConfig(appId: string): Promise<AppConfig | undefined> {
+    const [config] = await db.select().from(appConfigs).where(eq(appConfigs.appId, appId));
+    return config;
+  }
+
+  async upsertAppConfig(appId: string, data: UpdateAppConfig): Promise<AppConfig> {
+    const existing = await this.getAppConfig(appId);
+    if (existing) {
+      const [updated] = await db
+        .update(appConfigs)
+        .set({ ...data, updatedAt: new Date() })
+        .where(eq(appConfigs.appId, appId))
+        .returning();
+      return updated;
+    }
+    const [created] = await db
+      .insert(appConfigs)
+      .values({
+        appId,
+        name: data.name || appId,
+        subtitle: data.subtitle || "",
+        description: data.description || "",
+        useCases: data.useCases || "",
+        pageUrl: data.pageUrl || null,
+        datasheetUrl: data.datasheetUrl || null,
+        color: data.color || "#2e5cbf",
+      })
+      .returning();
+    return created;
   }
 }
 

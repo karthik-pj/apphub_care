@@ -34,6 +34,18 @@ export const featureAccess = pgTable("feature_access", {
   grantedBy: varchar("granted_by"),
 });
 
+export const appConfigs = pgTable("app_configs", {
+  appId: text("app_id").primaryKey(),
+  name: text("name").notNull(),
+  subtitle: text("subtitle").notNull().default(""),
+  description: text("description").notNull().default(""),
+  useCases: text("use_cases").notNull().default(""),
+  pageUrl: text("page_url"),
+  datasheetUrl: text("datasheet_url"),
+  color: text("color").notNull().default("#2e5cbf"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -58,12 +70,24 @@ export const insertFeatureAccessSchema = createInsertSchema(featureAccess).pick(
   grantedBy: true,
 });
 
+export const updateAppConfigSchema = z.object({
+  name: z.string().optional(),
+  subtitle: z.string().optional(),
+  description: z.string().optional(),
+  useCases: z.string().optional(),
+  pageUrl: z.string().nullable().optional(),
+  datasheetUrl: z.string().nullable().optional(),
+  color: z.string().optional(),
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertActivityLog = z.infer<typeof insertActivityLogSchema>;
 export type ActivityLog = typeof activityLogs.$inferSelect;
 export type InsertFeatureAccess = z.infer<typeof insertFeatureAccessSchema>;
 export type FeatureAccess = typeof featureAccess.$inferSelect;
+export type AppConfig = typeof appConfigs.$inferSelect;
+export type UpdateAppConfig = z.infer<typeof updateAppConfigSchema>;
 
 export const loginSchema = z.object({
   username: z.string().min(1).email(),

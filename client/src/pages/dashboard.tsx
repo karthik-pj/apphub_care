@@ -123,13 +123,6 @@ export default function DashboardPage() {
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">
             <img src={careflowLogo} alt="CareFlow" className="h-10 w-auto drop-shadow-lg" data-testid="img-dashboard-logo" />
-            <span
-              className="text-xl font-bold hidden sm:inline text-white drop-shadow-sm"
-              style={{ fontFamily: '"AA Stetica Medium", sans-serif' }}
-              data-testid="text-dashboard-brand"
-            >
-              CareFlow Systems
-            </span>
           </div>
 
           <div className="flex items-center gap-3">

@@ -11,20 +11,20 @@ import {
 } from "lucide-react";
 
 const apps = [
-  { name: "CareBuild", subtitle: "Digital Twin", icon: Building2, color: "#FF6B35", angle: 0 },
-  { name: "CareSet", subtitle: "Infrastructure", icon: Radio, color: "#00C48C", angle: 45 },
-  { name: "CareVie", subtitle: "Asset Tracking", icon: Search, color: "#8B5CF6", angle: 90 },
-  { name: "CareAlert", subtitle: "Geofencing", icon: ShieldAlert, color: "#F59E0B", angle: 135 },
-  { name: "CareLog", subtitle: "Logistics", icon: Package, color: "#3B82F6", angle: 180 },
-  { name: "CarePath", subtitle: "Analytics", icon: BarChart3, color: "#EC4899", angle: 225 },
-  { name: "CareOrg", subtitle: "Orchestration", icon: Settings2, color: "#10B981", angle: 270 },
-  { name: "CareAPI", subtitle: "FHIR Access", icon: Plug, color: "#6366F1", angle: 315 },
+  { name: "CareBuild", subtitle: "Digital Twin", icon: Building2, color: "#2e5cbf", angle: 0 },
+  { name: "CareSet", subtitle: "Infrastructure", icon: Radio, color: "#008ed3", angle: 45 },
+  { name: "CareVie", subtitle: "Asset Tracking", icon: Search, color: "#6B5FA0", angle: 90 },
+  { name: "CareAlert", subtitle: "Geofencing", icon: ShieldAlert, color: "#D4952A", angle: 135 },
+  { name: "CareLog", subtitle: "Logistics", icon: Package, color: "#3DA4D4", angle: 180 },
+  { name: "CarePath", subtitle: "Analytics", icon: BarChart3, color: "#C0503A", angle: 225 },
+  { name: "CareOrg", subtitle: "Orchestration", icon: Settings2, color: "#4DB8A8", angle: 270 },
+  { name: "CareAPI", subtitle: "FHIR Access", icon: Plug, color: "#5A5A5A", angle: 315 },
 ];
 
 export function AppsCircle({ size = 500 }: { size?: number }) {
-  const nodeSize = size * 0.22;
-  const iconSize = size * 0.065;
-  const radius = size * 0.38;
+  const nodeSize = size * 0.24;
+  const iconSize = size * 0.07;
+  const radius = size * 0.37;
 
   return (
     <div className="relative" style={{ width: size, height: size }} data-testid="apps-circle">
@@ -58,7 +58,7 @@ export function AppsCircle({ size = 500 }: { size?: number }) {
               height: nodeSize,
               left: x,
               top: y,
-              background: `radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), rgba(255,255,255,0.85))`,
+              background: `radial-gradient(circle at 30% 30%, rgba(255,255,255,0.97), rgba(255,255,255,0.88))`,
               border: `2.5px solid ${app.color}`,
               boxShadow: `0 4px 20px ${app.color}35, 0 2px 8px rgba(0,0,0,0.1)`,
               zIndex: 5,
@@ -70,10 +70,10 @@ export function AppsCircle({ size = 500 }: { size?: number }) {
             data-testid={`app-node-${app.name.toLowerCase()}`}
           >
             <Icon className="mb-1" style={{ color: app.color, width: iconSize, height: iconSize }} />
-            <span className="font-semibold text-center leading-tight" style={{ color: "#1a2332", fontFamily: '"AA Stetica Medium", sans-serif', fontSize: size * 0.027 }}>
+            <span className="font-semibold text-center leading-tight" style={{ color: "#1a2332", fontFamily: '"AA Stetica Medium", sans-serif', fontSize: size * 0.028 }}>
               {app.name}
             </span>
-            <span className="text-center leading-tight" style={{ color: "#6B7280", fontSize: size * 0.019 }}>
+            <span className="text-center leading-tight" style={{ color: "#6B7280", fontSize: size * 0.02 }}>
               {app.subtitle}
             </span>
           </motion.div>

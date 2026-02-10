@@ -23,7 +23,7 @@ const defaultApps = [
   },
   {
     appId: "carevie",
-    name: "CareVie",
+    name: "CareView",
     subtitle: "Asset Tracking",
     description: "Real-time tracking and management of medical assets, equipment, and supplies throughout healthcare facilities.",
     useCases: "Medical equipment location tracking\nAsset utilization analytics\nMaintenance scheduling\nInventory optimization\nLoss prevention and theft detection",

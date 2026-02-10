@@ -2,7 +2,7 @@
 
 ## Overview
 
-CareFlow Systems is a healthcare CRM/SaaS platform serving as the entry point to a suite of 8 interconnected healthcare apps (CareBuild, CareSet, CareVie, CareAlert, CareLog, CarePath, CareOrg, CareAPI). The platform provides authentication, a dashboard with app cards, an admin panel for user management with activity tracking, feature access controls, and usage-based billing preparation. Multi-language support covers German, English, French, Spanish, and Italian.
+CareFlow Systems is a healthcare CRM/SaaS platform serving as the entry point to a suite of 8 interconnected healthcare apps (CareBuild, CareSet, CareView, CareAlert, CareLog, CarePath, CareOrg, CareAPI). The platform provides authentication, a dashboard with app cards, an admin panel for user management with activity tracking, feature access controls, and usage-based billing preparation. Multi-language support covers German, English, French, Spanish, and Italian.
 
 ## User Preferences
 

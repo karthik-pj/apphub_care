@@ -81,7 +81,7 @@ interface FeatureRecord {
 const appDefs = [
   { id: "carebuild", name: "CareBuild", color: "#2e5cbf" },
   { id: "careset", name: "CareSet", color: "#008ed3" },
-  { id: "carevie", name: "CareVie", color: "#6B5FA0" },
+  { id: "carevie", name: "CareView", color: "#6B5FA0" },
   { id: "carealert", name: "CareAlert", color: "#D4952A" },
   { id: "carelog", name: "CareLog", color: "#3DA4D4" },
   { id: "carepath", name: "CarePath", color: "#C0503A" },

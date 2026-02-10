@@ -18,7 +18,7 @@ import type { AppConfig } from "@shared/schema";
 const appDefaults = [
   { appId: "carebuild", name: "CareBuild", subtitle: "Digital Twin", icon: Building2, color: "#2e5cbf", angle: 0 },
   { appId: "careset", name: "CareSet", subtitle: "Infrastructure", icon: Radio, color: "#008ed3", angle: 45 },
-  { appId: "carevie", name: "CareVie", subtitle: "Asset Tracking", icon: Search, color: "#6B5FA0", angle: 90 },
+  { appId: "carevie", name: "CareView", subtitle: "Asset Tracking", icon: Search, color: "#6B5FA0", angle: 90 },
   { appId: "carealert", name: "CareAlert", subtitle: "Geofencing", icon: ShieldAlert, color: "#D4952A", angle: 135 },
   { appId: "carelog", name: "CareLog", subtitle: "Logistics", icon: Package, color: "#3DA4D4", angle: 180 },
   { appId: "carepath", name: "CarePath", subtitle: "Analytics", icon: BarChart3, color: "#C0503A", angle: 225 },

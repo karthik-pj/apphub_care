@@ -7,7 +7,6 @@ import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
@@ -93,27 +92,40 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col relative overflow-hidden">
-      <div
-        className="relative w-full flex flex-col items-end justify-end px-4"
-        style={{ minHeight: "260px" }}
-      >
-        <img
-          src="/images/careflow-hero-logo.png"
-          alt="CareFlow"
-          className="absolute inset-0 w-full h-full"
-          style={{ objectFit: "cover", objectPosition: "center" }}
-          data-testid="img-hero-logo"
-        />
+    <div className="min-h-screen relative flex flex-col lg:flex-row">
+      <img
+        src="/images/careflow-hero-logo.png"
+        alt="CareFlow background"
+        className="absolute inset-0 w-full h-full"
+        style={{ objectFit: "cover", objectPosition: "center top" }}
+        aria-hidden="true"
+      />
+      <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, rgba(46,92,191,0.55) 0%, rgba(0,142,211,0.45) 40%, rgba(79,196,215,0.40) 70%, rgba(122,219,200,0.45) 100%)" }} />
 
-        <div className="relative z-10 w-full flex flex-col items-center text-center pb-6 pt-2">
-          <div className="flex items-center gap-2 mb-3">
+      <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 py-12 lg:py-0">
+        <div className="flex flex-col items-center text-center max-w-lg">
+          <img
+            src="/images/careflow-hero-logo.png"
+            alt="CareFlow"
+            className="h-20 md:h-28 w-auto mb-8 drop-shadow-xl"
+            style={{ objectFit: "contain" }}
+            data-testid="img-hero-logo"
+          />
+
+          <p
+            className="text-white text-lg md:text-2xl font-light tracking-wide drop-shadow-md mb-6 leading-relaxed"
+            data-testid="text-tagline"
+          >
+            {taglines[lang]}
+          </p>
+
+          <div className="flex items-center gap-2">
             <Select value={lang} onValueChange={setLang}>
               <SelectTrigger
-                className="w-auto gap-2 border-white/30 bg-white/10 text-white text-xs backdrop-blur-sm"
+                className="w-auto gap-2 border-white/30 bg-white/15 text-white text-xs backdrop-blur-md"
                 data-testid="select-language"
               >
-                <Globe className="w-3 h-3" />
+                <Globe className="w-3.5 h-3.5" />
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -126,127 +138,111 @@ export default function LoginPage() {
             </Select>
           </div>
 
-          <p
-            className="text-white/90 text-base md:text-xl font-light tracking-wide drop-shadow-sm"
-            data-testid="text-tagline"
-          >
-            {taglines[lang]}
-          </p>
+          <div className="hidden lg:block mt-12">
+            <AppsCircle size={380} />
+          </div>
         </div>
       </div>
 
-      <div
-        className="flex-1 flex items-start justify-center px-4 py-8 md:py-12"
-        style={{ background: "linear-gradient(180deg, #e8f0fa 0%, #f0f4f8 100%)" }}
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 max-w-[1300px] w-full items-start">
-          <Card className="p-8 md:p-10 border-0 shadow-xl bg-white/95 backdrop-blur-xl -mt-4 lg:-mt-16 relative z-20" data-testid="login-card">
-            <div className="mb-6">
-              <h2 className="font-serif text-xl font-bold mb-1" style={{ color: "#2e5cbf" }} data-testid="text-login-title">
-                Platform Login
-              </h2>
-              <p className="text-muted-foreground text-sm">
-                Sign in to access your healthcare applications
-              </p>
-            </div>
+      <div className="relative z-10 w-full lg:w-[480px] lg:min-w-[480px] flex items-center justify-center p-6 lg:p-10">
+        <div
+          className="w-full max-w-md rounded-xl p-8 md:p-10 shadow-2xl border border-white/20"
+          style={{ background: "rgba(255,255,255,0.92)", backdropFilter: "blur(24px)" }}
+          data-testid="login-card"
+        >
+          <div className="mb-6">
+            <h2 className="font-serif text-xl font-bold mb-1" style={{ color: "#2e5cbf" }} data-testid="text-login-title">
+              Platform Login
+            </h2>
+            <p className="text-sm" style={{ color: "#6b7280" }}>
+              Sign in to access your healthcare applications
+            </p>
+          </div>
 
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-                <FormField
-                  control={form.control}
-                  name="username"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-sm font-medium">Email Address</FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                          <Input
-                            type="email"
-                            placeholder="your.name@hospital.com"
-                            className="pl-10"
-                            data-testid="input-email"
-                            {...field}
-                          />
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+              <FormField
+                control={form.control}
+                name="username"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-sm font-medium" style={{ color: "#1a2332" }}>Email Address</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "#9ca3af" }} />
+                        <Input
+                          type="email"
+                          placeholder="your.name@hospital.com"
+                          className="pl-10 bg-white border-gray-200"
+                          data-testid="input-email"
+                          {...field}
+                        />
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-                <FormField
-                  control={form.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-sm font-medium">Password</FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                          <Input
-                            type="password"
-                            placeholder="Enter your password"
-                            className="pl-10"
-                            data-testid="input-password"
-                            {...field}
-                          />
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-sm font-medium" style={{ color: "#1a2332" }}>Password</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "#9ca3af" }} />
+                        <Input
+                          type="password"
+                          placeholder="Enter your password"
+                          className="pl-10 bg-white border-gray-200"
+                          data-testid="input-password"
+                          {...field}
+                        />
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-                <div className="flex items-center justify-between flex-wrap gap-2">
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id="remember"
-                      checked={rememberMe}
-                      onCheckedChange={(v) => setRememberMe(!!v)}
-                      data-testid="checkbox-remember"
-                    />
-                    <label htmlFor="remember" className="text-sm text-muted-foreground cursor-pointer">
-                      Remember me
-                    </label>
-                  </div>
-                  <button type="button" className="text-sm font-medium hover:underline" style={{ color: "#2e5cbf" }}
-                          data-testid="link-forgot-password">
-                    Forgot password?
-                  </button>
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id="remember"
+                    checked={rememberMe}
+                    onCheckedChange={(v) => setRememberMe(!!v)}
+                    data-testid="checkbox-remember"
+                  />
+                  <label htmlFor="remember" className="text-sm cursor-pointer" style={{ color: "#6b7280" }}>
+                    Remember me
+                  </label>
                 </div>
+                <button type="button" className="text-sm font-medium hover:underline" style={{ color: "#2e5cbf" }}
+                        data-testid="link-forgot-password">
+                  Forgot password?
+                </button>
+              </div>
 
-                <Button
-                  type="submit"
-                  className="w-full text-white font-semibold"
-                  style={{ background: "linear-gradient(135deg, #2e5cbf 0%, #008ed3 100%)" }}
-                  disabled={loginMutation.isPending}
-                  data-testid="button-login"
-                >
-                  {loginMutation.isPending ? "Authenticating..." : "Access Platform"}
-                </Button>
-              </form>
-            </Form>
+              <Button
+                type="submit"
+                className="w-full text-white font-semibold"
+                style={{ background: "linear-gradient(135deg, #2e5cbf 0%, #008ed3 100%)" }}
+                disabled={loginMutation.isPending}
+                data-testid="button-login"
+              >
+                {loginMutation.isPending ? "Authenticating..." : "Access Platform"}
+              </Button>
+            </form>
+          </Form>
 
-            <div className="mt-6 p-4 rounded-md flex items-start gap-3"
-                 style={{ background: "#e8f0fe", borderLeft: "3px solid #2e5cbf" }}>
-              <Shield className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: "#2e5cbf" }} />
-              <p className="text-xs leading-relaxed" style={{ color: "#4a5568" }} data-testid="text-security-note">
-                All sessions are monitored and protected. Your activity is logged for security and compliance purposes.
-              </p>
-            </div>
-          </Card>
-
-          <div className="hidden lg:flex flex-col items-center justify-center pt-4">
-            <div className="text-center mb-6">
-              <h2 className="font-serif text-2xl font-bold mb-2" style={{ color: "#1a2332" }} data-testid="text-ecosystem-title">
-                Complete Care Ecosystem
-              </h2>
-              <p className="text-muted-foreground text-sm" data-testid="text-ecosystem-subtitle">
-                8 integrated applications working as one
-              </p>
-            </div>
-            <AppsCircle size={440} />
+          <div className="mt-6 p-3 rounded-md flex items-start gap-3"
+               style={{ background: "rgba(46,92,191,0.08)", borderLeft: "3px solid #2e5cbf" }}>
+            <Shield className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: "#2e5cbf" }} />
+            <p className="text-xs leading-relaxed" style={{ color: "#4a5568" }} data-testid="text-security-note">
+              All sessions are monitored and protected. Your activity is logged for security and compliance purposes.
+            </p>
           </div>
         </div>
       </div>

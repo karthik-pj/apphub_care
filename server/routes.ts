@@ -80,6 +80,11 @@ export async function registerRoutes(
       }
 
       (req.session as any).userId = user.id;
+
+      await new Promise<void>((resolve, reject) => {
+        req.session.save((err) => (err ? reject(err) : resolve()));
+      });
+
       await storage.updateUser(user.id, { lastLoginAt: new Date() });
       await storage.createActivityLog({ userId: user.id, action: "login", route: "/" });
 

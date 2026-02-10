@@ -45,8 +45,8 @@ export default function NotFound() {
         </CardContent>
       </Card>
 
-      <footer className="absolute bottom-4 z-10 text-center">
-        <p className="text-white/40 text-xs tracking-wide" data-testid="text-copyright">
+      <footer className="absolute bottom-4 z-20 text-center">
+        <p className="text-white/70 text-xs tracking-wide" data-testid="text-copyright">
           &copy;2026 CareFlow Systems GmbH &middot; V 1.0.0
         </p>
       </footer>

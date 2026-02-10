@@ -233,8 +233,8 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <footer className="relative z-10 text-center py-3">
-        <p className="text-white/40 text-xs tracking-wide" data-testid="text-copyright">
+      <footer className="relative z-20 text-center py-4">
+        <p className="text-white/70 text-xs tracking-wide" data-testid="text-copyright">
           &copy;2026 CareFlow Systems GmbH &middot; V 1.0.0
         </p>
       </footer>

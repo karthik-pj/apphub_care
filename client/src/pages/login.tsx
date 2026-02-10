@@ -251,7 +251,7 @@ export default function LoginPage() {
         </div>
 
         <div className="mt-auto pt-6 pb-4 text-center">
-          <p className="text-white/50 text-xs tracking-wide" data-testid="text-copyright">
+          <p className="text-white/70 text-xs tracking-wide" data-testid="text-copyright">
             &copy;2026 CareFlow Systems GmbH &middot; V 1.0.0
           </p>
         </div>

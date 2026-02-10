@@ -130,7 +130,8 @@ export default function LoginPage() {
         />
 
         <p
-          className="text-white/90 text-base md:text-lg lg:text-xl font-light tracking-wide text-center max-w-lg drop-shadow-sm mb-10"
+          className="text-white/90 text-base md:text-lg lg:text-xl tracking-wide text-center max-w-lg drop-shadow-sm mb-10"
+          style={{ fontFamily: '"AA Stetica Medium", sans-serif' }}
           data-testid="text-tagline"
         >
           {t("tagline", lang)}
@@ -138,11 +139,11 @@ export default function LoginPage() {
 
         <div
           className="w-full max-w-sm rounded-xl p-8 shadow-2xl border border-white/20"
-          style={{ background: "rgba(255,255,255,0.93)", backdropFilter: "blur(24px)" }}
+          style={{ background: "rgba(255,255,255,0.93)", backdropFilter: "blur(24px)", fontFamily: '"AA Stetica Medium", sans-serif' }}
           data-testid="login-card"
         >
           <div className="mb-6">
-            <h2 className="font-serif text-xl font-bold mb-1" style={{ color: "#2e5cbf" }} data-testid="text-login-title">
+            <h2 className="text-xl font-bold mb-1" style={{ color: "#2e5cbf" }} data-testid="text-login-title">
               {t("platformLogin", lang)}
             </h2>
             <p className="text-sm" style={{ color: "#6b7280" }}>

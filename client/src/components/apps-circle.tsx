@@ -91,7 +91,7 @@ export function AppsCircle({ size = 500 }: { size?: number }) {
               data-testid={`app-node-${app.name.toLowerCase()}`}
             >
               <Icon className="mb-1" style={{ color: app.color, width: iconSize, height: iconSize }} />
-              <span className="font-semibold text-center leading-tight" style={{ color: "#1a2332", fontFamily: '"AA Stetica Medium", sans-serif', fontSize: size * 0.028 }}>
+              <span className="font-semibold text-center leading-tight" style={{ color: "#1a2332", fontFamily: '"AA Stetica Medium", sans-serif', fontSize: size * 0.032 }}>
                 {app.name}
               </span>
               <span className="text-center leading-tight" style={{ color: "#6B7280", fontSize: size * 0.02 }}>

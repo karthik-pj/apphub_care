@@ -2,11 +2,20 @@
 
 ## Overview
 
-CareFlow Systems is a healthcare platform login and dashboard application. It serves as the entry point to a suite of 8 interconnected healthcare apps (CareBuild, CareSet, CareVie, CareAlert, CareLog, CarePath, CareOrg, CareAPI) that together form a complete care ecosystem. The application currently provides authentication (login page) and a dashboard showing the available apps in a distinctive circular arrangement representing the "data backbone" architecture.
+CareFlow Systems is a healthcare CRM/SaaS platform serving as the entry point to a suite of 8 interconnected healthcare apps (CareBuild, CareSet, CareVie, CareAlert, CareLog, CarePath, CareOrg, CareAPI). The platform provides authentication, a dashboard with app cards, an admin panel for user management with activity tracking, feature access controls, and usage-based billing preparation. Multi-language support covers German, English, French, Spanish, and Italian.
 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+
+## Recent Changes
+
+- **Activity Tracking**: `useActivityTracker` hook integrated at App.tsx Router level, auto-logs page visits with duration to `/api/activity`
+- **Admin Navigation**: Dashboard header shows "Admin" button for admin-role users, linking to `/admin/users`
+- **Admin Panel**: User Management (list/create/edit/delete users) and User Detail pages (activity timeline, usage stats, feature toggles for 8 apps)
+- **Role-based Access**: Admin routes protected via `requireAdmin` middleware; dashboard conditionally shows admin navigation
+- **i18n**: Full translation system with localStorage persistence for login, dashboard, and admin pages (DE, EN, FR, ES, IT)
+- **Design**: AA Stetica Medium font for branding, pure CSS gradient background, responsive logo scaling, brand colors #2e5cbf / #008ed3
 
 ## System Architecture
 
@@ -18,34 +27,41 @@ Preferred communication style: Simple, everyday language.
 - **Styling**: Tailwind CSS with CSS variables for theming (light/dark mode support)
 - **UI Components**: shadcn/ui component library (new-york style) built on Radix UI primitives. Components live in `client/src/components/ui/`
 - **Animations**: Framer Motion (used in the circular app arrangement component)
-- **Fonts**: DM Sans, Playfair Display, Fira Code, Geist Mono (loaded from Google Fonts)
+- **Fonts**: DM Sans, Playfair Display, Fira Code, Geist Mono, AA Stetica Medium (loaded from Google Fonts / CDN)
 - **Build Tool**: Vite with React plugin
 - **Path Aliases**: `@/` maps to `client/src/`, `@shared/` maps to `shared/`, `@assets/` maps to `attached_assets/`
+- **i18n**: Custom translation system in `client/src/lib/i18n.ts` with localStorage persistence
 
 ### Backend
 - **Runtime**: Node.js with TypeScript (via tsx)
 - **Framework**: Express 5
 - **API Pattern**: REST API under `/api/` prefix. Routes defined in `server/routes.ts`
 - **Authentication**: Session-based auth using `express-session` with PostgreSQL session store (`connect-pg-simple`). Password hashing uses Node's built-in `scrypt` with random salts
+- **Authorization**: Role-based access control (admin/user roles). Admin routes protected with `requireAdmin` middleware
 - **Database ORM**: Drizzle ORM with PostgreSQL dialect
 - **Schema Location**: `shared/schema.ts` — shared between client and server for type safety
 - **Database Schema Management**: `drizzle-kit push` (no migration files needed for dev)
-- **Seeding**: `server/seed.ts` seeds a demo user on startup
+- **Seeding**: `server/seed.ts` seeds a demo admin user on startup
+
+### Database Schema
+- **users**: id, username, password, displayName, role (admin/user), status, company, phone, lastLoginAt, loginCount, createdAt
+- **activity_logs**: id, userId, action, details (jsonb), ipAddress, userAgent, createdAt
+- **feature_access**: id, userId, featureKey, enabled, grantedBy, grantedAt, createdAt
 
 ### Project Structure
 ```
 client/           → React frontend (Vite)
   src/
     components/   → App components + shadcn/ui components
-    pages/        → Route pages (login, dashboard, not-found)
-    hooks/        → Custom React hooks
-    lib/          → Utilities (queryClient, cn helper)
+    pages/        → Route pages (login, dashboard, admin-users, admin-user-detail, not-found)
+    hooks/        → Custom React hooks (use-activity-tracker, use-toast, etc.)
+    lib/          → Utilities (queryClient, cn helper, i18n)
 server/           → Express backend
   index.ts        → Server entry point
-  routes.ts       → API route definitions
+  routes.ts       → API route definitions (auth, admin, activity endpoints)
   storage.ts      → Database access layer (IStorage interface)
   auth.ts         → Password hashing/comparison
-  seed.ts         → Database seeding
+  seed.ts         → Database seeding (demo admin user)
   db.ts           → Drizzle/PostgreSQL connection
   vite.ts         → Vite dev server middleware
   static.ts       → Production static file serving
@@ -68,11 +84,21 @@ script/           → Build scripts
 
 5. **Build Process**: Custom build script (`script/build.ts`) uses Vite for the frontend and esbuild for the server, bundling select dependencies to reduce cold start times.
 
+6. **Activity Tracking**: Client-side `useActivityTracker` hook logs page visits and duration using `navigator.sendBeacon` for beforeunload events. Server-side activity logging for login events.
+
+7. **Feature Access**: Toggle-based per-user feature access for the 8 healthcare apps, manageable from admin user detail page.
+
+## Demo Credentials
+
+- Email: demo@careflow.com
+- Password: CareFlow2024!
+- Role: admin
+
 ## External Dependencies
 
 ### Database
 - **PostgreSQL** — Required. Connection via `DATABASE_URL` environment variable
-- Used for both application data (users table) and session storage (auto-created `session` table)
+- Used for application data (users, activity_logs, feature_access tables) and session storage
 
 ### Environment Variables
 - `DATABASE_URL` — PostgreSQL connection string (required)

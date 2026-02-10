@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, boolean, integer, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -7,15 +7,63 @@ export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
+  displayName: text("display_name"),
+  role: text("role").notNull().default("user"),
+  status: text("status").notNull().default("active"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  lastLoginAt: timestamp("last_login_at"),
+});
+
+export const activityLogs = pgTable("activity_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  action: text("action").notNull(),
+  appId: text("app_id"),
+  route: text("route"),
+  durationSeconds: integer("duration_seconds"),
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const featureAccess = pgTable("feature_access", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  appId: text("app_id").notNull(),
+  enabled: boolean("enabled").notNull().default(false),
+  grantedAt: timestamp("granted_at").defaultNow().notNull(),
+  grantedBy: varchar("granted_by"),
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
+  displayName: true,
+  role: true,
+  status: true,
+});
+
+export const insertActivityLogSchema = createInsertSchema(activityLogs).pick({
+  userId: true,
+  action: true,
+  appId: true,
+  route: true,
+  durationSeconds: true,
+  metadata: true,
+});
+
+export const insertFeatureAccessSchema = createInsertSchema(featureAccess).pick({
+  userId: true,
+  appId: true,
+  enabled: true,
+  grantedBy: true,
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+export type InsertActivityLog = z.infer<typeof insertActivityLogSchema>;
+export type ActivityLog = typeof activityLogs.$inferSelect;
+export type InsertFeatureAccess = z.infer<typeof insertFeatureAccessSchema>;
+export type FeatureAccess = typeof featureAccess.$inferSelect;
 
 export const loginSchema = z.object({
   username: z.string().min(1).email(),

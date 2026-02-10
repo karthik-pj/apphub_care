@@ -1,13 +1,35 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { loginSchema } from "@shared/schema";
+import { loginSchema, users } from "@shared/schema";
 import { hashPassword, comparePassword } from "./auth";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
 import pg from "pg";
 
 const PgSession = connectPgSimple(session);
+
+function requireAuth(req: Request, res: Response, next: NextFunction) {
+  const userId = (req.session as any)?.userId;
+  if (!userId) {
+    return res.status(401).json({ message: "Not authenticated" });
+  }
+  next();
+}
+
+async function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  const userId = (req.session as any)?.userId;
+  if (!userId) {
+    return res.status(401).json({ message: "Not authenticated" });
+  }
+  const user = await storage.getUser(userId);
+  if (!user || user.role !== "admin") {
+    return res.status(403).json({ message: "Admin access required" });
+  }
+  next();
+}
 
 export async function registerRoutes(
   httpServer: Server,
@@ -48,13 +70,20 @@ export async function registerRoutes(
         return res.status(401).json({ message: "Invalid credentials" });
       }
 
+      if (user.status !== "active") {
+        return res.status(403).json({ message: "Account is inactive" });
+      }
+
       const valid = await comparePassword(password, user.password);
       if (!valid) {
         return res.status(401).json({ message: "Invalid credentials" });
       }
 
       (req.session as any).userId = user.id;
-      res.json({ id: user.id, username: user.username });
+      await storage.updateUser(user.id, { lastLoginAt: new Date() });
+      await storage.createActivityLog({ userId: user.id, action: "login", route: "/" });
+
+      res.json({ id: user.id, username: user.username, role: user.role, displayName: user.displayName });
     } catch (error) {
       res.status(500).json({ message: "Internal server error" });
     }
@@ -77,7 +106,7 @@ export async function registerRoutes(
       const user = await storage.createUser({ username, password: hashed });
 
       (req.session as any).userId = user.id;
-      res.json({ id: user.id, username: user.username });
+      res.json({ id: user.id, username: user.username, role: user.role });
     } catch (error) {
       res.status(500).json({ message: "Internal server error" });
     }
@@ -94,7 +123,7 @@ export async function registerRoutes(
       return res.status(401).json({ message: "User not found" });
     }
 
-    res.json({ id: user.id, username: user.username });
+    res.json({ id: user.id, username: user.username, role: user.role, displayName: user.displayName });
   });
 
   app.post("/api/auth/logout", (req, res) => {
@@ -104,6 +133,193 @@ export async function registerRoutes(
       }
       res.json({ message: "Logged out" });
     });
+  });
+
+  // --- Activity tracking ---
+  app.post("/api/activity", requireAuth, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const { action, appId, route, durationSeconds, metadata } = req.body;
+      if (!action) {
+        return res.status(400).json({ message: "action is required" });
+      }
+      const log = await storage.createActivityLog({
+        userId,
+        action,
+        appId: appId || null,
+        route: route || null,
+        durationSeconds: durationSeconds || null,
+        metadata: metadata || null,
+      });
+      res.json(log);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // --- Admin: User management ---
+  app.get("/api/admin/users", requireAdmin, async (_req, res) => {
+    try {
+      const usersList = await storage.listUsers();
+      const safeUsers = usersList.map(({ password, ...u }) => u);
+      res.json(safeUsers);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/admin/users", requireAdmin, async (req, res) => {
+    try {
+      const { username, password, displayName, role, status } = req.body;
+      if (!username || !password) {
+        return res.status(400).json({ message: "Email and password are required" });
+      }
+
+      const existing = await storage.getUserByUsername(username);
+      if (existing) {
+        return res.status(409).json({ message: "User already exists" });
+      }
+
+      const hashed = await hashPassword(password);
+      const user = await storage.createUser({
+        username,
+        password: hashed,
+        displayName: displayName || null,
+        role: role || "user",
+        status: status || "active",
+      });
+
+      const { password: _, ...safeUser } = user;
+      res.json(safeUser);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.patch("/api/admin/users/:id", requireAdmin, async (req, res) => {
+    try {
+      const { displayName, role, status } = req.body;
+      const updateData: any = {};
+      if (displayName !== undefined) updateData.displayName = displayName;
+      if (role !== undefined) updateData.role = role;
+      if (status !== undefined) updateData.status = status;
+
+      const userId = req.params.id as string;
+      const user = await storage.updateUser(userId, updateData);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const { password, ...safeUser } = user;
+      res.json(safeUser);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.patch("/api/admin/users/:id/password", requireAdmin, async (req, res) => {
+    try {
+      const { password } = req.body;
+      if (!password || password.length < 6) {
+        return res.status(400).json({ message: "Password must be at least 6 characters" });
+      }
+      const hashed = await hashPassword(password);
+      const userId = req.params.id as string;
+      const [updated] = await db
+        .update(users)
+        .set({ password: hashed })
+        .where(eq(users.id, userId))
+        .returning();
+
+      if (!updated) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.json({ message: "Password updated" });
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.delete("/api/admin/users/:id", requireAdmin, async (req, res) => {
+    try {
+      const adminId = (req.session as any).userId;
+      const userId = req.params.id as string;
+      if (userId === adminId) {
+        return res.status(400).json({ message: "Cannot delete your own account" });
+      }
+      await storage.deleteUser(userId);
+      res.json({ message: "User deleted" });
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // --- Admin: Activity logs ---
+  app.get("/api/admin/activity", requireAdmin, async (_req, res) => {
+    try {
+      const logs = await storage.getAllActivityLogs(500);
+      res.json(logs);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/admin/users/:id/activity", requireAdmin, async (req, res) => {
+    try {
+      const logs = await storage.getActivityLogsForUser(req.params.id as string, 200);
+      res.json(logs);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/admin/users/:id/stats", requireAdmin, async (req, res) => {
+    try {
+      const stats = await storage.getActivityStats(req.params.id as string);
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // --- Admin: Feature access ---
+  app.get("/api/admin/users/:id/features", requireAdmin, async (req, res) => {
+    try {
+      const features = await storage.getFeatureAccessForUser(req.params.id as string);
+      res.json(features);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/admin/users/:id/features", requireAdmin, async (req, res) => {
+    try {
+      const adminId = (req.session as any).userId;
+      const { appId, enabled } = req.body;
+      if (!appId) {
+        return res.status(400).json({ message: "appId is required" });
+      }
+      const access = await storage.setFeatureAccess({
+        userId: req.params.id as string,
+        appId,
+        enabled: enabled !== false,
+        grantedBy: adminId,
+      });
+      res.json(access);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // --- User: own feature access ---
+  app.get("/api/features", requireAuth, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const features = await storage.getFeatureAccessForUser(userId);
+      res.json(features);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
   });
 
   return httpServer;

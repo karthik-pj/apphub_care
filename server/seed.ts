@@ -8,7 +8,13 @@ export async function seedDatabase() {
     await storage.createUser({
       username: "demo@careflow.com",
       password: hashed,
+      displayName: "Demo Admin",
+      role: "admin",
+      status: "active",
     });
-    console.log("Seeded demo user: demo@careflow.com / CareFlow2024!");
+    console.log("Seeded admin user: demo@careflow.com / CareFlow2024!");
+  } else if (demoUser.role !== "admin") {
+    await storage.updateUser(demoUser.id, { role: "admin", displayName: "Demo Admin" });
+    console.log("Updated demo user to admin role");
   }
 }

@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ import {
   Activity,
   Clock,
   Globe,
+  Users,
 } from "lucide-react";
 import {
   Select,
@@ -70,7 +71,7 @@ export default function DashboardPage() {
     persistLang(code);
   }
 
-  const userQuery = useQuery<{ id: string; username: string }>({
+  const userQuery = useQuery<{ id: string; username: string; role: string; displayName: string | null }>({
     queryKey: ["/api/auth/me"],
   });
 
@@ -133,6 +134,14 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex items-center gap-4">
+            {user?.role === "admin" && (
+              <Link href="/admin/users">
+                <Button variant="outline" data-testid="button-admin">
+                  <Users className="w-4 h-4 mr-1" />
+                  <span className="hidden sm:inline">Admin</span>
+                </Button>
+              </Link>
+            )}
             <Select value={lang} onValueChange={setLang}>
               <SelectTrigger
                 className="w-auto gap-2 text-xs"

@@ -120,6 +120,39 @@ export default function DashboardPage() {
         />
       </div>
 
+      <div
+        className="absolute inset-0 pointer-events-none z-10 overflow-hidden"
+        style={{ opacity: 0.03 }}
+        aria-hidden="true"
+      >
+        <div className="w-full h-full" style={{
+          backgroundImage: `repeating-linear-gradient(
+            -45deg,
+            transparent,
+            transparent 120px,
+            rgba(255,255,255,1) 120px,
+            rgba(255,255,255,1) 121px
+          )`,
+        }}>
+          {Array.from({ length: 40 }).map((_, i) => (
+            <div
+              key={i}
+              className="whitespace-nowrap select-none"
+              style={{
+                transform: "rotate(-30deg)",
+                fontSize: "14px",
+                fontFamily: '"AA Stetica Medium", sans-serif',
+                color: "white",
+                lineHeight: "80px",
+                letterSpacing: "8px",
+              }}
+            >
+              {`${user?.username || ""} \u00B7 CareFlow Confidential \u00B7 `.repeat(8)}
+            </div>
+          ))}
+        </div>
+      </div>
+
       <header className="relative z-20 px-4 md:px-6 py-3">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">

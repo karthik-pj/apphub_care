@@ -26,7 +26,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Lock, Mail, Shield, Globe } from "lucide-react";
 import { t, getLang, setLang as persistLang, langLabels } from "@/lib/i18n";
-import careflowLogo from "@assets/CF_Logo_schattiert_1770731931411.png";
+import careflowLogo from "@assets/CF_Logo_schattiert_1770733929107.png";
 
 const loginSchema = z.object({
   username: z.string().min(1, "Email is required").email("Enter a valid email"),
@@ -235,6 +235,12 @@ export default function LoginPage() {
               {t("securityNote", lang)}
             </p>
           </div>
+        </div>
+
+        <div className="mt-auto pt-6 pb-4 text-center">
+          <p className="text-white/50 text-xs tracking-wide" data-testid="text-copyright">
+            &copy;2026 CareFlow Systems GmbH &middot; V 1.0.0
+          </p>
         </div>
       </div>
     </div>

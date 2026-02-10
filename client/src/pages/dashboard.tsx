@@ -19,7 +19,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { AppsCircle } from "@/components/apps-circle";
-import careflowLogo from "@assets/CF_Logo_schattiert_1770731931411.png";
+import careflowLogo from "@assets/CF_Logo_schattiert_1770733929107.png";
 import { t, getLang, setLang as persistLang, langLabels } from "@/lib/i18n";
 
 function SessionTimer() {

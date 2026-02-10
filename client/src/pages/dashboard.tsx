@@ -216,7 +216,7 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <div className="flex items-start justify-center pt-2 md:pt-4">
+        <div className="flex items-start justify-center pt-0 md:pt-1">
           <div className="hidden md:block">
             <AppsCircle size={560} />
           </div>
@@ -246,7 +246,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <footer className="relative z-20 text-center py-4">
+      <footer className="relative z-20 text-center py-2">
         <p className="text-white/70 text-xs tracking-wide" data-testid="text-copyright">
           &copy;2026 CareFlow Systems GmbH &middot; V 1.0.0
         </p>

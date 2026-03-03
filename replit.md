@@ -10,6 +10,7 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+- **Exportable Design System** (`client/src/stylesheet/`): Complete reusable stylesheet folder with Logo, colors, ThemeProvider (day/night), LanguageSelector, UserMenu, CopyRight, version mechanism, and shared styles. Integrated into dashboard and wrapped in App.tsx ThemeProvider. All components accept `variant="glass"|"default"` for use on gradient vs plain backgrounds.
 - **NDA Signing Flow**: Non-admin users must sign a 4-page Mutual NDA before accessing the platform. The `/nda` page shows contracting party details form (first name, last name, company), 4 pages of NDA content with initials required per page, and a final signature + acceptance step. Admin users bypass NDA entirely. `useNdaGate` hook in Router checks auth state before querying `/api/nda/status` to prevent cache bypass. Login invalidates NDA status cache.
 - **Dashboard Circle Sizing**: App circles enlarged to 27% container size (from 24%), overall container increased to 560px (from 480px), reduced vertical spacing below the circular arrangement.
 - **App Configs & Hover Tooltips**: Dashboard app circles show rich hover tooltips with descriptions, use cases, page links, and datasheet links fetched from the `app_configs` database table via `/api/apps`

@@ -4,24 +4,20 @@ import { useLocation, Link } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import {
-  LogOut,
   Clock,
-  Globe,
   Users,
   AppWindow,
 } from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { AppsCircle } from "@/components/apps-circle";
-import careflowLogo from "@assets/CF_Logo_schattiert_1770733929107.png";
 import { t, getLang, setLang as persistLang, langLabels } from "@/lib/i18n";
+import { CareFlowLogo } from "@/stylesheet/Logo";
+import { LanguageSelector } from "@/stylesheet/LanguageSelector";
+import { UserMenu } from "@/stylesheet/UserMenu";
+import { CopyRight } from "@/stylesheet/CopyRight";
+import { useTheme } from "@/stylesheet/ThemeProvider";
+import { careflowStyles } from "@/stylesheet/styles";
 
 function SessionTimer() {
   const [seconds, setSeconds] = useState(0);
@@ -43,6 +39,7 @@ export default function DashboardPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [lang, setLangState] = useState(getLang);
+  const { theme, toggle: toggleTheme } = useTheme();
 
   function setLang(code: string) {
     setLangState(code);
@@ -73,7 +70,7 @@ export default function DashboardPage() {
     return (
       <div
         className="min-h-screen flex flex-col"
-        style={{ background: "linear-gradient(135deg, #2e5cbf 0%, #3a7fd4 25%, #4fb8d7 50%, #6ed4c8 75%, #7adbc8 100%)" }}
+        style={{ background: careflowStyles.background }}
       >
         <div className="p-4 flex items-center justify-between">
           <Skeleton className="h-8 w-48 bg-white/20" />
@@ -91,19 +88,11 @@ export default function DashboardPage() {
   }
 
   const user = userQuery.data;
-  const initials = user?.username
-    ? user.username
-        .split("@")[0]
-        .split(".")
-        .map((p) => p[0]?.toUpperCase())
-        .join("")
-        .slice(0, 2)
-    : "CF";
 
   return (
     <div
       className="min-h-screen flex flex-col relative overflow-hidden"
-      style={{ background: "linear-gradient(135deg, #2e5cbf 0%, #3a7fd4 25%, #4fb8d7 50%, #6ed4c8 75%, #7adbc8 100%)" }}
+      style={{ background: careflowStyles.background }}
     >
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <div
@@ -141,10 +130,10 @@ export default function DashboardPage() {
               style={{
                 transform: "rotate(-30deg)",
                 fontSize: "14px",
-                fontFamily: '"AA Stetica Medium", sans-serif',
+                fontFamily: careflowStyles.fonts.brand,
                 color: "white",
-                lineHeight: "80px",
-                letterSpacing: "8px",
+                lineHeight: careflowStyles.watermark.lineHeight,
+                letterSpacing: careflowStyles.watermark.letterSpacing,
               }}
             >
               {`${user?.username || ""} \u00B7 CareFlow Confidential \u00B7 `.repeat(8)}
@@ -156,7 +145,7 @@ export default function DashboardPage() {
       <header className="relative z-20 px-4 md:px-6 py-3">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">
-            <img src={careflowLogo} alt="CareFlow" className="h-10 w-auto drop-shadow-lg" data-testid="img-dashboard-logo" />
+            <CareFlowLogo size="md" data-testid="img-dashboard-logo" />
           </div>
 
           <div className="flex items-center gap-3">
@@ -184,50 +173,22 @@ export default function DashboardPage() {
                 </Link>
               </>
             )}
-            <Select value={lang} onValueChange={setLang}>
-              <SelectTrigger
-                className="w-auto gap-2 text-xs border-white/30 bg-white/15 text-white backdrop-blur-md"
-                data-testid="select-language-dashboard"
-              >
-                <Globe className="w-3.5 h-3.5" />
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {Object.entries(langLabels).map(([code, label]) => (
-                  <SelectItem key={code} value={code} data-testid={`option-lang-dashboard-${code}`}>
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <div className="flex items-center gap-2">
-              <div
-                className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold border-2 border-white/40"
-                style={{ background: "rgba(255,255,255,0.2)", color: "white" }}
-                data-testid="avatar-user"
-              >
-                {initials}
-              </div>
-              <div className="hidden sm:flex flex-col">
-                <span className="text-sm font-medium text-white" data-testid="text-username">
-                  {user?.displayName || user?.username?.split("@")[0]}
-                </span>
-                <span className="text-xs text-white/60" data-testid="text-user-email">
-                  {user?.username}
-                </span>
-              </div>
-            </div>
-            <Button
-              variant="outline"
-              className="border-white/30 bg-white/15 text-white backdrop-blur-md"
-              onClick={() => logoutMutation.mutate()}
-              disabled={logoutMutation.isPending}
-              data-testid="button-logout"
-            >
-              <LogOut className="w-4 h-4 mr-1" />
-              <span className="hidden sm:inline">{t("signOut", lang)}</span>
-            </Button>
+            <LanguageSelector
+              value={lang}
+              onChange={setLang}
+              variant="glass"
+              data-testid="select-language-dashboard"
+            />
+            <UserMenu
+              username={user?.username || ""}
+              displayName={user?.displayName}
+              onLogout={() => logoutMutation.mutate()}
+              logoutPending={logoutMutation.isPending}
+              logoutLabel={t("signOut", lang)}
+              theme={theme}
+              onToggleTheme={toggleTheme}
+              variant="glass"
+            />
           </div>
         </div>
       </header>
@@ -236,14 +197,14 @@ export default function DashboardPage() {
         <div className="text-center mt-4 md:mt-6 mb-2">
           <h1
             className="text-2xl md:text-3xl font-bold text-white drop-shadow-md mb-2"
-            style={{ fontFamily: '"AA Stetica Medium", sans-serif' }}
+            style={{ fontFamily: careflowStyles.fonts.brand }}
             data-testid="text-welcome"
           >
             {t("welcomeBack", lang)}, {user?.displayName || user?.username?.split("@")[0]}
           </h1>
           <p
             className="text-white/80 text-sm md:text-base max-w-md mx-auto"
-            style={{ fontFamily: '"AA Stetica Medium", sans-serif' }}
+            style={{ fontFamily: careflowStyles.fonts.brand }}
           >
             {t("dashboardSubtitle", lang)}
           </p>
@@ -266,7 +227,7 @@ export default function DashboardPage() {
       >
         <div className="flex items-center gap-2 mb-1">
           <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-          <span className="text-xs font-medium" style={{ fontFamily: '"AA Stetica Medium", sans-serif' }}>
+          <span className="text-xs font-medium" style={{ fontFamily: careflowStyles.fonts.brand }}>
             {t("sessionActive", lang)}
           </span>
         </div>
@@ -280,9 +241,7 @@ export default function DashboardPage() {
       </div>
 
       <footer className="relative z-20 text-center pt-8 pb-3">
-        <p className="text-white/70 text-xs tracking-wide" data-testid="text-copyright">
-          &copy;2026 CareFlow Systems GmbH &middot; V 1.0.0
-        </p>
+        <CopyRight variant="glass" />
       </footer>
     </div>
   );

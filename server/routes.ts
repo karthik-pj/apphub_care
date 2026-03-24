@@ -49,9 +49,9 @@ export async function registerRoutes(
       resave: false,
       saveUninitialized: false,
       cookie: {
-        secure: true,
+        secure: process.env.NODE_ENV === "production",
         httpOnly: true,
-        sameSite: "none" as const,
+        sameSite: "lax",
         maxAge: 24 * 60 * 60 * 1000,
       },
     })

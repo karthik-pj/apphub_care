@@ -88,6 +88,13 @@ export function AppsCircle({ size = 500 }: { size?: number }) {
               whileHover={{ scale: 1.15, boxShadow: `0 8px 32px ${app.color}50, 0 4px 12px rgba(0,0,0,0.15)` }}
               onMouseEnter={() => setHoveredApp(app.appId)}
               onMouseLeave={() => setHoveredApp(null)}
+              onClick={() => {
+                if (config?.pageUrl) {
+                  window.open(config.pageUrl, "_blank", "noopener,noreferrer");
+                } else {
+                  console.log(`No pageUrl configured for ${app.appId}`);
+                }
+              }}
               data-testid={`app-node-${app.name.toLowerCase()}`}
             >
               <Icon className="mb-1" style={{ color: app.color, width: iconSize, height: iconSize }} />
